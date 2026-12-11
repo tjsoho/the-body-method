@@ -167,10 +167,10 @@ export const cornerstoneFallbackData: CornerstonePageProps = {
             },
             story: {
                 label: "“Why I stay.”",
-                quote: "Short quote",
-                caption: "Anna · Member since XXXX",
-                image: tbm("home-story-anna.jpg"),
-                imageAlt: "Anna talking with two other members in the studio",
+                quote: "TBM is not just another workout spot. Sarah has created a community of teachers and clients that has been built to go the distance.",
+                caption: "Christine Flannery · Member for 6 years",
+                image: tbm("home-story-christine.jpg"),
+                imageAlt: "Christine smiling in the studio",
             },
             timetable: {
                 body: "Classes run throughout the week. Check the live timetable and book your spot before you arrive.",

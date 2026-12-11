@@ -78,7 +78,7 @@ export default function StoryCarousel({
             <TbmCarouselViewport
                 className="tbm-c-all"
                 label="Why members stay"
-                basis="33.3333%"
+                basis={stories.length >= 3 ? "33.3333%" : "50%"}
                 basisMobile="84%"
             >
                 {stories.map((story, i) => (
@@ -117,8 +117,9 @@ export default function StoryCarousel({
                             <blockquote
                                 style={{
                                     margin: 0,
-                                    fontSize: 22,
-                                    lineHeight: 1.4,
+                                    fontSize: story.quote.length > 300 ? 17 : 22,
+                                    lineHeight:
+                                        story.quote.length > 300 ? 1.55 : 1.4,
                                     fontStyle: "italic",
                                 }}
                             >
@@ -137,22 +138,26 @@ export default function StoryCarousel({
                                 <span style={{ fontSize: 16 }}>
                                     {story.name}
                                 </span>
-                                <span
-                                    style={{
-                                        fontSize: 14,
-                                        color: "var(--tbm-text-subtle)",
-                                    }}
-                                >
-                                    {memberSinceLabel} {story.memberSince}
-                                </span>
-                                <span
-                                    style={{
-                                        fontSize: 14,
-                                        color: "var(--tbm-text-subtle)",
-                                    }}
-                                >
-                                    {story.favouriteClassTeacher}
-                                </span>
+                                {story.memberSince ? (
+                                    <span
+                                        style={{
+                                            fontSize: 14,
+                                            color: "var(--tbm-text-subtle)",
+                                        }}
+                                    >
+                                        {memberSinceLabel} {story.memberSince}
+                                    </span>
+                                ) : null}
+                                {story.favouriteClassTeacher ? (
+                                    <span
+                                        style={{
+                                            fontSize: 14,
+                                            color: "var(--tbm-text-subtle)",
+                                        }}
+                                    >
+                                        {story.favouriteClassTeacher}
+                                    </span>
+                                ) : null}
                             </figcaption>
                         </figure>
                     </TbmCarouselSlide>
