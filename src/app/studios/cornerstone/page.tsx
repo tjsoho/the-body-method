@@ -358,7 +358,10 @@ export default async function CornerstonePage() {
                                     width: "100%",
                                     aspectRatio: "3 / 2",
                                     objectFit: "cover",
-                                    objectPosition: "center",
+                                    // Same reason as the member story below: the
+                                    // portraits are 4:5, so a centred 3:2 crop
+                                    // lands on the torso and loses the face.
+                                    objectPosition: "center 18%",
                                 }}
                             />
                         </div>
@@ -422,7 +425,10 @@ export default async function CornerstonePage() {
                                     width: "100%",
                                     aspectRatio: "3 / 2",
                                     objectFit: "cover",
-                                    objectPosition: "center",
+                                    // The member portraits are tall 4:5 frames, so a
+                                    // centred 3:2 crop lands on the torso. Pull the
+                                    // band up to keep the face in shot.
+                                    objectPosition: "center 18%",
                                 }}
                             />
                         </div>
