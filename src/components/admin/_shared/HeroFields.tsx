@@ -13,6 +13,7 @@ import {
     ParagraphListInput,
     TextAreaInput,
     TextInput,
+    VideoInput,
 } from "@/components/admin/_shared/form-primitives";
 import type {
     BandHeroContent,
@@ -68,6 +69,26 @@ export function PhotoHeroFields({
                 <ImageFocusInput
                     value={value.imageFocus}
                     onChange={(imageFocus) => onChange({ imageFocus })}
+                />
+            </FieldGroup>
+
+            <FieldGroup
+                title="Hero film"
+                description="Leave both empty and the hero shows its photograph. Add a film and that plays instead, with no sound, looping. The photo stays as the first frame, so it is what anyone on a slow connection sees."
+            >
+                <VideoInput
+                    label="Film for computers"
+                    value={value.videoDesktopUrl ?? ""}
+                    onChange={(videoDesktopUrl) => onChange({ videoDesktopUrl })}
+                    usage={usage}
+                    hint="A wide 16:9 film. Click the thumbnail to open the library."
+                />
+                <VideoInput
+                    label="Film for phones"
+                    value={value.videoMobileUrl ?? ""}
+                    onChange={(videoMobileUrl) => onChange({ videoMobileUrl })}
+                    usage={usage}
+                    hint="An upright 9:16 film. Leave it empty and phones get the wide one."
                 />
             </FieldGroup>
         </>

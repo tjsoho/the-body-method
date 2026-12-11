@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import MediaLibraryModal from '@/components/core/media-library-modal';
+import type { MediaKind } from '@/components/admin/media/MediaLibraryBrowser';
 import { supabase } from '@/lib/supabase';
 
 interface ImageUsage {
@@ -13,8 +14,18 @@ interface ImageUsage {
     };
 }
 
+/** Which tab to open on, and what the field already holds. */
+interface OpenOptions {
+    kind?: MediaKind;
+    current?: string;
+}
+
 interface ImageLibraryContextType {
-    openImageLibrary: (onSelect: (url: string) => void, usage?: 'mobile' | 'desktop' | string) => void;
+    openImageLibrary: (
+        onSelect: (url: string) => void,
+        usage?: 'mobile' | 'desktop' | string,
+        options?: OpenOptions,
+    ) => void;
     addImageUsage: (url: string, usage: 'mobile' | 'desktop' | string) => void;
 }
 
@@ -25,10 +36,18 @@ export function ImageLibraryProvider({ children }: { children: ReactNode }) {
     const [onSelectCallback, setOnSelectCallback] = useState<((url: string) => void) | null>(null);
     const [imageUsage, setImageUsage] = useState<ImageUsage[]>([]);
     const [currentUsage, setCurrentUsage] = useState<'mobile' | 'desktop' | string | undefined>();
+    const [kind, setKind] = useState<MediaKind>('image');
+    const [currentValue, setCurrentValue] = useState<string | undefined>();
 
-    const openImageLibrary = (onSelect: (url: string) => void, usage?: 'mobile' | 'desktop' | string) => {
+    const openImageLibrary = (
+        onSelect: (url: string) => void,
+        usage?: 'mobile' | 'desktop' | string,
+        options?: OpenOptions,
+    ) => {
         setOnSelectCallback(() => onSelect);
         setCurrentUsage(usage);
+        setKind(options?.kind ?? 'image');
+        setCurrentValue(options?.current);
         setIsOpen(true);
     };
 
@@ -135,6 +154,8 @@ export function ImageLibraryProvider({ children }: { children: ReactNode }) {
                 onClose={handleClose}
                 onSelect={handleSelectImage}
                 currentUsage={imageUsage}
+                initialKind={kind}
+                selectedUrl={currentValue}
             />
         </ImageLibraryContext.Provider>
     );

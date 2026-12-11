@@ -15,6 +15,7 @@ import { useEffect } from "react";
 import { X } from "lucide-react";
 import MediaLibraryBrowser, {
     type ImageUsage,
+    type MediaKind,
 } from "@/components/admin/media/MediaLibraryBrowser";
 
 interface MediaLibraryModalProps {
@@ -22,6 +23,10 @@ interface MediaLibraryModalProps {
     onClose: () => void;
     onSelect: (url: string) => void;
     currentUsage?: ImageUsage[];
+    /** Opens on the tab that matches the field being filled. */
+    initialKind?: MediaKind;
+    /** What the field already holds, so the grid can mark it. */
+    selectedUrl?: string;
 }
 
 export default function MediaLibraryModal({
@@ -29,6 +34,8 @@ export default function MediaLibraryModal({
     onClose,
     onSelect,
     currentUsage = [],
+    initialKind = "image",
+    selectedUrl,
 }: MediaLibraryModalProps) {
     useEffect(() => {
         if (!isOpen) return;
@@ -55,7 +62,9 @@ export default function MediaLibraryModal({
                             Media library
                         </h2>
                         <p className="text-xs text-brand-black/55">
-                            Pick an image, or upload a new one.
+                            {initialKind === "video"
+                                ? "Pick a film, or upload a new one."
+                                : "Pick a photo, or upload a new one."}
                         </p>
                     </div>
                     <button
@@ -69,8 +78,11 @@ export default function MediaLibraryModal({
                 </div>
 
                 <MediaLibraryBrowser
+                    key={`${initialKind}-${selectedUrl ?? ""}`}
                     onSelect={onSelect}
                     currentUsage={currentUsage}
+                    initialKind={initialKind}
+                    selectedUrl={selectedUrl}
                 />
             </div>
         </div>
