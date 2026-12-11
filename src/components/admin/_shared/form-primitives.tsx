@@ -14,7 +14,7 @@ import React, {
     useEffect,
     useRef,
 } from "react";
-import { Check, ImagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Check, Film, ImagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
     closestCenter,
     DndContext,
@@ -439,7 +439,8 @@ export function ImageInput({
                 ? "w-full md:w-72 aspect-[3/1]"
                 : "w-full md:w-56 aspect-video";
 
-    const openPicker = () => openImageLibrary(onChange, usage);
+    const openPicker = () =>
+        openImageLibrary(onChange, usage, { kind: "image", current: value });
 
     return (
         <div>
@@ -487,6 +488,90 @@ export function ImageInput({
                         />
                     </div>
                 )}
+            </div>
+        </div>
+    );
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   VideoInput — the film behind a hero
+
+   The same shape as ImageInput so the two read alike, but it opens the
+   library on the Films tab and previews with a muted <video>. Empty is a
+   real answer here: with no film the hero shows its photograph instead,
+   so there is a Remove button rather than only a Replace.
+   ────────────────────────────────────────────────────────────────────────── */
+export function VideoInput({
+    label,
+    value,
+    onChange,
+    hint,
+    usage,
+}: {
+    label: string;
+    value: string;
+    onChange: (v: string) => void;
+    hint?: ReactNode;
+    usage?: string;
+}) {
+    const { openImageLibrary } = useImageLibrary();
+
+    const openPicker = () =>
+        openImageLibrary(onChange, usage, { kind: "video", current: value });
+
+    return (
+        <div>
+            <FieldLabel hint={hint}>{label}</FieldLabel>
+            <div className="flex flex-col md:flex-row gap-4 items-start">
+                <button
+                    type="button"
+                    onClick={openPicker}
+                    aria-label={
+                        value
+                            ? `Replace ${label.toLowerCase()}`
+                            : `Add ${label.toLowerCase()}`
+                    }
+                    className="group relative shrink-0 w-full md:w-56 aspect-video rounded-lg overflow-hidden border border-dashed border-[rgba(18,23,23,0.20)] bg-[#fafaf7] hover:border-brand-green hover:bg-brand-green/5 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-green/30 focus:border-brand-green"
+                >
+                    {value ? (
+                        <>
+                            <video
+                                src={value}
+                                muted
+                                loop
+                                playsInline
+                                preload="metadata"
+                                className="absolute inset-0 w-full h-full object-cover"
+                            />
+                            <span className="absolute inset-0 flex items-center justify-center bg-brand-black/55 text-white text-[10px] font-semibold uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-opacity">
+                                Replace
+                            </span>
+                        </>
+                    ) : (
+                        <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-brand-black/40 group-hover:text-brand-green transition-colors">
+                            <Film className="w-5 h-5" />
+                            <span className="text-[10px] font-semibold uppercase tracking-wider">
+                                Add film
+                            </span>
+                        </span>
+                    )}
+                </button>
+
+                <div className="flex-1 w-full space-y-2">
+                    <p className="font-mono text-[11px] text-brand-black/45 break-all">
+                        {value || "No film. The hero photo shows instead."}
+                    </p>
+                    {value && (
+                        <button
+                            type="button"
+                            onClick={() => onChange("")}
+                            className="inline-flex items-center gap-1 rounded-full border border-[rgba(18,23,23,0.15)] px-3 py-1 text-[11px] font-semibold text-brand-black/70 transition-colors hover:border-red-300 hover:text-red-700"
+                        >
+                            <X className="w-3 h-3" />
+                            Remove film
+                        </button>
+                    )}
+                </div>
             </div>
         </div>
     );
@@ -560,7 +645,8 @@ export function IconField({
     usage?: string;
 }) {
     const { openImageLibrary } = useImageLibrary();
-    const openPicker = () => openImageLibrary(onChange, usage);
+    const openPicker = () =>
+        openImageLibrary(onChange, usage, { kind: "image", current: value });
     return (
         <div>
             <div className="flex items-center justify-between mb-1.5">

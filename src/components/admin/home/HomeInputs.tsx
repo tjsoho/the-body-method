@@ -45,6 +45,7 @@ import {
     TextAreaInput,
     TextInput,
     Toggle,
+    VideoInput,
 } from "@/components/admin/_shared/form-primitives";
 import useUpdatePage from "@/utils/hooks/useUpdatePage";
 import { upsertSeoEntryAction } from "@/server-actions/seo";
@@ -293,21 +294,23 @@ function HeroForm({
 
             <FieldGroup
                 title="Hero film"
-                description="Leave both empty and the photo shows with a slow pan. Fill one in and that film plays at that screen size, muted and looping."
+                description="Leave both empty and the photo shows with a slow pan. Add a film and that plays instead, with no sound, looping. The photo stays as the first frame, so it is what anyone on a slow connection sees."
             >
-                <TextInput
-                    label="Desktop film URL"
+                <VideoInput
+                    label="Film for computers"
                     value={value.videoDesktopUrl}
                     onChange={(videoDesktopUrl) =>
                         onChange({ videoDesktopUrl })
                     }
-                    placeholder="16:9 file, e.g. /videos/hero-desktop.mp4"
+                    usage="Home hero"
+                    hint="A wide 16:9 film. Click the thumbnail to open the library."
                 />
-                <TextInput
-                    label="Mobile film URL"
+                <VideoInput
+                    label="Film for phones"
                     value={value.videoMobileUrl}
                     onChange={(videoMobileUrl) => onChange({ videoMobileUrl })}
-                    placeholder="9:16 file, e.g. /videos/hero-mobile.mp4"
+                    usage="Home hero"
+                    hint="An upright 9:16 film. Leave it empty and phones get the wide one."
                 />
             </FieldGroup>
         </>

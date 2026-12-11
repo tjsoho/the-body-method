@@ -4,20 +4,31 @@
                         NOTES
    The media library.
 
-   Two sources, one grid:
+   Two tabs across the top, photos and films, because the two are
+   picked for different slots and mixing them in one grid made it
+   easy to drop a video into a photo field by mistake.
 
-   1. "Site images" are the photographs and logos shipped in
-      public/images. They are baked into src/data/site-images.ts
-      at build time, so they are always there, need no network
-      call and cannot be deleted by accident.
-   2. "Uploads" are whatever has been added through this panel.
-      They live in the Supabase `site-images` bucket and can be
-      uploaded and deleted here.
+   Inside a tab there are two sources, shown as groups in the one
+   grid:
 
-   The same component is the picker inside an image field and the
+   1. The files shipped with the site, baked into
+      src/data/site-images.ts and src/data/site-videos.ts at build
+      time. They are always there, need no network call and
+      cannot be deleted by accident.
+   2. "Uploads", whatever has been added through this panel. They
+      live in the Supabase `site-images` bucket, which despite the
+      name now holds films too.
+
+   The same component is the picker inside a field and the
    browsable library at /admin/media. `onSelect` is what tells
    them apart: with it, every tile offers Select; without it,
    every tile offers Copy path instead.
+
+   Films are capped on the way in. The heroes that shipped are
+   about 5MB for 37 seconds, so anything far past that is a file
+   straight off a camera and would make a slow hero rather than a
+   good one. The cap is here rather than at the bucket so the
+   message can say what to do about it.
 ************************************************************ */
 
 /* ************************************************************
@@ -27,6 +38,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Trash2, Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { siteImages } from "@/data/site-images";
+import { siteVideos } from "@/data/site-videos";
 import { inputClass } from "@/components/admin/_shared/form-primitives";
 
 /* ************************************************************
@@ -37,7 +49,7 @@ export type ImageUsage = {
     usedIn: { mobile?: boolean; desktop?: boolean; other?: string[] };
 };
 
-type Source = "uploads" | "site";
+export type MediaKind = "image" | "video";
 
 type Tile = {
     /** Storage object name. Only uploads have one, so only they delete. */
@@ -45,6 +57,7 @@ type Tile = {
     url: string;
     label: string;
     group: string;
+    kind: MediaKind;
 };
 
 type Props = {
@@ -52,16 +65,49 @@ type Props = {
     onSelect?: (url: string) => void;
     /** Highlights images already placed somewhere on the site. */
     currentUsage?: ImageUsage[];
+    /** Which tab to open on. The field being filled decides it. */
+    initialKind?: MediaKind;
+    /** The value the field already holds, marked in the grid. */
+    selectedUrl?: string;
 };
+
+/* ************************************************************
+                        CONSTANTS
+************************************************************ */
+const VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v"];
+
+/** Roughly three times the films that shipped, which is slow but usable. */
+const MAX_VIDEO_BYTES = 15 * 1024 * 1024;
+
+const ACCEPT: Record<MediaKind, string> = {
+    image: "image/*",
+    video: "video/mp4,video/webm,video/quicktime",
+};
+
+/** A year. The file name carries a timestamp, so it never goes stale. */
+const UPLOAD_CACHE_SECONDS = "31536000";
+
+/* Uploads are addressed through /media on this domain, not straight off
+   Supabase. next.config.ts rewrites that path to the bucket and caches
+   it hard, so the site's own CDN serves repeat visitors and the bucket
+   is not billed for every view. Anything already saved as a full
+   Supabase URL keeps working untouched. */
+function mediaPath(objectName: string) {
+    return `/media/${encodeURI(objectName)}`;
+}
 
 /* ************************************************************
                         HELPERS
 ************************************************************ */
-const SITE_TILES: Tile[] = siteImages.map((image) => ({
-    url: image.url,
-    label: image.label,
-    group: image.group,
-}));
+export function isVideoUrl(url: string) {
+    const path = url.split("?")[0].toLowerCase();
+    return VIDEO_EXTENSIONS.some((ext) => path.endsWith(ext));
+}
+
+const SITE_TILES: Tile[] = [
+    ...siteImages.map((image) => ({ ...image, kind: "image" as const })),
+    ...siteVideos.map((video) => ({ ...video, kind: "video" as const })),
+];
 
 /** "1763-hero-shot.jpg" reads better as "Hero shot". */
 function labelFromFileName(name: string) {
@@ -70,14 +116,20 @@ function labelFromFileName(name: string) {
     return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+function formatMb(bytes: number) {
+    return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
+}
+
 /* ************************************************************
                         RENDER
 ************************************************************ */
 export default function MediaLibraryBrowser({
     onSelect,
     currentUsage = [],
+    initialKind = "image",
+    selectedUrl,
 }: Props) {
-    const [source, setSource] = useState<Source>("uploads");
+    const [kind, setKind] = useState<MediaKind>(initialKind);
     const [query, setQuery] = useState("");
     const [uploads, setUploads] = useState<Tile[]>([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -85,7 +137,6 @@ export default function MediaLibraryBrowser({
     const [error, setError] = useState<string | null>(null);
     const [copied, setCopied] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const hasChosenTab = useRef(false);
 
     /* ---------- the Supabase bucket ---------- */
     const loadUploads = useCallback(async () => {
@@ -117,23 +168,17 @@ export default function MediaLibraryBrowser({
             setUploads(
                 files.map((file) => ({
                     name: file.name,
-                    url: supabase.storage
-                        .from("site-images")
-                        .getPublicUrl(file.name).data.publicUrl,
+                    url: mediaPath(file.name),
                     label: labelFromFileName(file.name),
                     group: "Uploads",
+                    kind: isVideoUrl(file.name) ? "video" : "image",
                 })),
             );
-
-            // Nothing uploaded yet, so open on the photography that is
-            // already here rather than on an empty grid.
-            if (files.length === 0 && !hasChosenTab.current) setSource("site");
         } catch (caught) {
             console.error("Media library could not read the bucket:", caught);
             setError(
-                "Could not reach the upload bucket. The site images below are still available.",
+                "Could not reach the upload bucket. The files shipped with the site are still available below.",
             );
-            if (!hasChosenTab.current) setSource("site");
         } finally {
             setIsLoading(false);
         }
@@ -144,16 +189,25 @@ export default function MediaLibraryBrowser({
     }, [loadUploads]);
 
     /* ---------- actions ---------- */
-    const chooseSource = (next: Source) => {
-        hasChosenTab.current = true;
-        setSource(next);
-    };
-
     const handleUpload = async (
         event: React.ChangeEvent<HTMLInputElement>,
     ) => {
         const files = event.target.files;
         if (!files || files.length === 0) return;
+
+        // Say which file is wrong and what to do, rather than letting the
+        // bucket refuse it with something nobody can act on.
+        const tooBig = Array.from(files).find(
+            (file) =>
+                isVideoUrl(file.name) && file.size > MAX_VIDEO_BYTES,
+        );
+        if (tooBig) {
+            setError(
+                `${tooBig.name} is ${formatMb(tooBig.size)}. Films need to be under ${formatMb(MAX_VIDEO_BYTES)} or the page will be slow to load. Export it at 1080p and try again, or send it over and it can be compressed for you.`,
+            );
+            if (fileInputRef.current) fileInputRef.current.value = "";
+            return;
+        }
 
         setIsUploading(true);
         setError(null);
@@ -161,19 +215,21 @@ export default function MediaLibraryBrowser({
         try {
             const added = await Promise.all(
                 Array.from(files).map(async (file) => {
-                    const ext = file.name.split(".").pop() ?? "jpg";
+                    const ext =
+                        file.name.split(".").pop()?.toLowerCase() ??
+                        (kind === "video" ? "mp4" : "jpg");
                     const stem = file.name
                         .replace(/\.[^.]+$/, "")
                         .toLowerCase()
                         .replace(/[^a-z0-9]+/g, "-")
                         .replace(/^-+|-+$/g, "")
                         .slice(0, 48);
-                    const objectName = `${Date.now()}-${stem || "image"}.${ext}`;
+                    const objectName = `${Date.now()}-${stem || kind}.${ext}`;
 
                     const { error: uploadError } = await supabase.storage
                         .from("site-images")
                         .upload(objectName, file, {
-                            cacheControl: "3600",
+                            cacheControl: UPLOAD_CACHE_SECONDS,
                             upsert: true,
                         });
 
@@ -181,20 +237,21 @@ export default function MediaLibraryBrowser({
 
                     return {
                         name: objectName,
-                        url: supabase.storage
-                            .from("site-images")
-                            .getPublicUrl(objectName).data.publicUrl,
+                        url: mediaPath(objectName),
                         label: labelFromFileName(objectName),
                         group: "Uploads",
+                        kind: isVideoUrl(objectName) ? "video" : "image",
                     } satisfies Tile;
                 }),
             );
 
             setUploads((prev) => [...added, ...prev]);
-            chooseSource("uploads");
+            if (added[0]) setKind(added[0].kind);
         } catch (caught) {
             console.error("Upload failed:", caught);
-            setError("One or more files did not upload. Try again.");
+            const message =
+                caught instanceof Error ? caught.message : "Try again.";
+            setError(`That did not upload. ${message}`);
         } finally {
             setIsUploading(false);
             if (fileInputRef.current) fileInputRef.current.value = "";
@@ -205,7 +262,7 @@ export default function MediaLibraryBrowser({
         if (!tile.name) return;
         if (
             !window.confirm(
-                `Delete ${tile.label}? Any page still using it will show a broken image.`,
+                `Delete ${tile.label}? Any page still using it will show a gap.`,
             )
         ) {
             return;
@@ -218,7 +275,7 @@ export default function MediaLibraryBrowser({
 
         if (removeError) {
             console.error("Delete failed:", removeError);
-            setError("Could not delete that image.");
+            setError("Could not delete that file.");
             return;
         }
 
@@ -236,17 +293,29 @@ export default function MediaLibraryBrowser({
     };
 
     /* ---------- the grid ---------- */
-    const tiles = source === "uploads" ? uploads : SITE_TILES;
+    const allTiles = useMemo(
+        () => [...uploads, ...SITE_TILES],
+        [uploads],
+    );
+
+    const counts = useMemo(
+        () => ({
+            image: allTiles.filter((tile) => tile.kind === "image").length,
+            video: allTiles.filter((tile) => tile.kind === "video").length,
+        }),
+        [allTiles],
+    );
 
     const groups = useMemo(() => {
         const needle = query.trim().toLowerCase();
-        const matching = needle
-            ? tiles.filter(
-                  (tile) =>
-                      tile.label.toLowerCase().includes(needle) ||
-                      tile.url.toLowerCase().includes(needle),
-              )
-            : tiles;
+        const matching = allTiles.filter((tile) => {
+            if (tile.kind !== kind) return false;
+            if (!needle) return true;
+            return (
+                tile.label.toLowerCase().includes(needle) ||
+                tile.url.toLowerCase().includes(needle)
+            );
+        });
 
         const byGroup = new Map<string, Tile[]>();
         for (const tile of matching) {
@@ -254,28 +323,32 @@ export default function MediaLibraryBrowser({
             if (bucket) bucket.push(tile);
             else byGroup.set(tile.group, [tile]);
         }
-        return [...byGroup.entries()];
-    }, [tiles, query]);
+
+        // Uploads first: it is the one group that changes.
+        return [...byGroup.entries()].sort(([a], [b]) =>
+            a === "Uploads" ? -1 : b === "Uploads" ? 1 : a.localeCompare(b),
+        );
+    }, [allTiles, kind, query]);
 
     const total = groups.reduce((sum, [, items]) => sum + items.length, 0);
 
     return (
         <div className="flex flex-col min-h-0 flex-1">
-            {/* Source + search */}
+            {/* Kind + search */}
             <div className="shrink-0 border-b border-[rgba(18,23,23,0.10)] bg-white px-4 py-3 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="rounded-xl border border-[rgba(18,23,23,0.10)] bg-[#fafaf7] p-1 flex gap-1">
                         <SourceTab
-                            label="Uploads"
-                            count={uploads.length}
-                            isActive={source === "uploads"}
-                            onClick={() => chooseSource("uploads")}
+                            label="Photos"
+                            count={counts.image}
+                            isActive={kind === "image"}
+                            onClick={() => setKind("image")}
                         />
                         <SourceTab
-                            label="Site images"
-                            count={SITE_TILES.length}
-                            isActive={source === "site"}
-                            onClick={() => chooseSource("site")}
+                            label="Films"
+                            count={counts.video}
+                            isActive={kind === "video"}
+                            onClick={() => setKind("video")}
                         />
                     </div>
 
@@ -296,23 +369,26 @@ export default function MediaLibraryBrowser({
                         className="inline-flex items-center gap-1.5 rounded-full border border-brand-green bg-brand-green px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-brand-green/90 disabled:opacity-60"
                     >
                         <Upload className="w-3.5 h-3.5" />
-                        {isUploading ? "Uploading" : "Upload"}
+                        {isUploading
+                            ? "Uploading"
+                            : kind === "video"
+                              ? "Upload film"
+                              : "Upload photo"}
                     </button>
                     <input
                         ref={fileInputRef}
                         type="file"
-                        accept="image/*"
-                        multiple
+                        accept={ACCEPT[kind]}
+                        multiple={kind === "image"}
                         onChange={handleUpload}
                         className="hidden"
                     />
                 </div>
 
                 <p className="text-[11px] text-brand-black/50">
-                    {source === "site"
-                        ? "Photography shipped with the site. These cannot be deleted here."
-                        : "Images added through this panel. Uploads appear on every page you place them on."}
-                    {" "}
+                    {kind === "video"
+                        ? `Films for the hero at the top of a page. Keep them under ${formatMb(MAX_VIDEO_BYTES)}.`
+                        : "Photography for anywhere on the site."}{" "}
                     {total} shown.
                 </p>
 
@@ -325,9 +401,9 @@ export default function MediaLibraryBrowser({
 
             {/* Tiles */}
             <div className="flex-1 min-h-0 overflow-y-auto bg-[#fafaf7] px-4 py-4 space-y-6">
-                {isLoading && source === "uploads" ? (
+                {isLoading && total === 0 ? (
                     <p className="text-sm text-brand-black/50 py-10 text-center">
-                        Loading uploads
+                        Loading the library
                     </p>
                 ) : total === 0 ? (
                     <div className="py-16 text-center">
@@ -336,8 +412,10 @@ export default function MediaLibraryBrowser({
                         </p>
                         <p className="mt-1 text-xs text-brand-black/55">
                             {query
-                                ? "No image matches that search."
-                                : "Upload an image, or switch to Site images."}
+                                ? "Nothing matches that search."
+                                : kind === "video"
+                                  ? "Upload a film to use it on a hero."
+                                  : "Upload a photo to get started."}
                         </p>
                     </div>
                 ) : (
@@ -354,6 +432,7 @@ export default function MediaLibraryBrowser({
                                     <MediaTile
                                         key={tile.url}
                                         tile={tile}
+                                        isSelected={tile.url === selectedUrl}
                                         inUse={currentUsage.some(
                                             (usage) => usage.url === tile.url,
                                         )}
@@ -413,6 +492,7 @@ function SourceTab({
 
 function MediaTile({
     tile,
+    isSelected,
     inUse,
     isCopied,
     onSelect,
@@ -420,6 +500,7 @@ function MediaTile({
     onDelete,
 }: {
     tile: Tile;
+    isSelected: boolean;
     inUse: boolean;
     isCopied: boolean;
     onSelect?: (url: string) => void;
@@ -429,23 +510,53 @@ function MediaTile({
     return (
         <figure
             className={`group relative m-0 overflow-hidden rounded-xl border bg-white transition-colors ${
-                inUse
-                    ? "border-brand-green"
-                    : "border-[rgba(18,23,23,0.10)] hover:border-brand-green/60"
+                isSelected
+                    ? "border-brand-green ring-2 ring-brand-green/40"
+                    : inUse
+                      ? "border-brand-green"
+                      : "border-[rgba(18,23,23,0.10)] hover:border-brand-green/60"
             }`}
         >
             <div className="relative aspect-[4/3] bg-[#f1efe9]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                    src={tile.url}
-                    alt={tile.label}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover"
-                />
+                {tile.kind === "video" ? (
+                    <video
+                        src={tile.url}
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        onMouseEnter={(event) => {
+                            void event.currentTarget.play().catch(() => {});
+                        }}
+                        onMouseLeave={(event) => {
+                            event.currentTarget.pause();
+                            event.currentTarget.currentTime = 0;
+                        }}
+                        className="absolute inset-0 h-full w-full object-cover"
+                    />
+                ) : (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                        src={tile.url}
+                        alt={tile.label}
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover"
+                    />
+                )}
 
-                {inUse && (
+                {isSelected ? (
+                    <span className="absolute left-2 top-2 rounded-full bg-brand-green px-2 py-0.5 text-[10px] font-semibold text-white">
+                        Selected
+                    </span>
+                ) : inUse ? (
                     <span className="absolute left-2 top-2 rounded-full bg-brand-green px-2 py-0.5 text-[10px] font-semibold text-white">
                         In use
+                    </span>
+                ) : null}
+
+                {tile.kind === "video" && (
+                    <span className="absolute right-2 top-2 rounded-full bg-brand-black/70 px-2 py-0.5 text-[10px] font-semibold text-white">
+                        Film
                     </span>
                 )}
 
@@ -456,14 +567,14 @@ function MediaTile({
                             onClick={() => onSelect(tile.url)}
                             className="rounded-full bg-brand-green px-4 py-1.5 text-xs font-bold text-white hover:bg-brand-green/90"
                         >
-                            Select
+                            {isSelected ? "Keep this one" : "Select"}
                         </button>
                     )}
                     <div className="flex gap-2">
                         <button
                             type="button"
                             onClick={() => onCopy(tile.url)}
-                            title="Copy image path"
+                            title="Copy path"
                             className="inline-flex items-center gap-1 rounded-full border border-white/40 px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/15"
                         >
                             {isCopied ? (
