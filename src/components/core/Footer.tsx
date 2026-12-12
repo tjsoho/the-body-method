@@ -10,7 +10,11 @@
 
    Content is static here because Sarah signed off the exact link labels
    and destinations. Any change should go through her, not an untracked
-   admin edit — so this stays source-controlled rather than CMS.
+   admin edit, so this stays source-controlled rather than CMS.
+
+   The legal links used to point out to the old Squarespace site, which
+   would have broken the day the domain moved across. They point at our
+   own pages now, which carry the same copy word for word.
 ************************************************************ */
 
 import Link from "next/link";
@@ -67,24 +71,18 @@ export default function Footer() {
                     }}
                 >
                     <span style={{ color: "#dfdede" }}>Gift cards: TBC with Momence</span>
-                    <a
-                        href="https://www.thebodymethod.com.au/terms-policies"
-                        style={{ color: "#dfdede" }}
-                    >
+                    <Link href="/terms-policies" style={{ color: "#dfdede" }}>
                         Membership Terms
-                    </a>
-                    <a
-                        href="https://www.thebodymethod.com.au/terms-policies#attendance-cancellations"
+                    </Link>
+                    <Link
+                        href="/terms-policies#attendance-cancellations"
                         style={{ color: "#dfdede" }}
                     >
                         Cancellation Policy
-                    </a>
-                    <a
-                        href="https://www.thebodymethod.com.au/privacy-copyright"
-                        style={{ color: "#dfdede" }}
-                    >
+                    </Link>
+                    <Link href="/privacy-copyright" style={{ color: "#dfdede" }}>
                         Privacy Policy
-                    </a>
+                    </Link>
                 </nav>
 
                 <nav
@@ -111,8 +109,11 @@ export default function Footer() {
                     >
                         Member Login
                     </a>
-                    <Link href="/terms" style={{ color: "#dfdede" }}>Terms</Link>
-                    <Link href="/accessibility" style={{ color: "#dfdede" }}>Accessibility</Link>
+                    <Link href="/disclaimer" style={{ color: "#dfdede" }}>Disclaimer</Link>
+                    {/* Accessibility sat here pointing at /accessibility, which
+                        has never existed and returned a 404 on every page of
+                        the site. Nobody has written an accessibility statement
+                        yet, so the link is out until there is one to point at. */}
                     <CareersPopup>Careers / Teach With Us</CareersPopup>
                 </nav>
             </div>

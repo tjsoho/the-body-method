@@ -30,6 +30,9 @@ const STATIC_ROUTES: Array<{
     { path: "/book", changeFrequency: "weekly", priority: 0.9 },
     { path: "/faq", changeFrequency: "monthly", priority: 0.6 },
     { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/terms-policies", changeFrequency: "yearly", priority: 0.3 },
+    { path: "/privacy-copyright", changeFrequency: "yearly", priority: 0.3 },
+    { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
