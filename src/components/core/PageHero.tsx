@@ -21,6 +21,20 @@ import Reveal from "@/components/motion/Reveal";
 import RichText from "@/components/core/RichText";
 import HeroBackdrop from "@/components/core/HeroBackdrop";
 
+/**
+ * What puts air between the paragraphs of a single hero line.
+ *
+ * RichText writes margin: 0 inline on every paragraph it emits, and an
+ * inline style outranks any stylesheet, so a blank line typed into a hero
+ * line would otherwise render with no gap at all. The gap has to come from
+ * the container. 18px, matching the body copy elsewhere.
+ */
+const LINE_STACK = {
+    display: "flex",
+    flexDirection: "column",
+    gap: 18,
+} as const;
+
 /* ************************************************************
                         TYPES
 ************************************************************ */
@@ -124,7 +138,12 @@ export function PhotoHero({
                         </h1>
                     </Reveal>
                     {content.lines.map((line, i) => (
-                        <Reveal key={i} amount={0.3} delay={0.08 + i * 0.08}>
+                        <Reveal
+                            key={i}
+                            amount={0.3}
+                            delay={0.08 + i * 0.08}
+                            style={LINE_STACK}
+                        >
                             <RichText
                                 className="tbm-rich-on-dark"
                                 value={line}
@@ -180,7 +199,12 @@ export function BandHero({ content }: { content: BandHeroContent }) {
                         </h1>
                     </Reveal>
                     {content.lines.map((line, i) => (
-                        <Reveal key={i} amount={0.2} delay={0.08 + i * 0.08}>
+                        <Reveal
+                            key={i}
+                            amount={0.2}
+                            delay={0.08 + i * 0.08}
+                            style={LINE_STACK}
+                        >
                             <RichText
                                 className="tbm-rich-on-dark"
                                 value={line}
