@@ -2,6 +2,7 @@ import { fetchSeoEntries } from "@/data/seo";
 import { seoPages } from "@/config/seo-pages";
 import SeoManager from "@/components/admin/seo/SeoManager";
 import AdminNavigation from "@/components/admin/AdminNavigation";
+import { siteConfig } from "@/config/site";
 
 // This page reads the signed-in session, so it cannot be rendered at
 // build time. Saying so here keeps the build log clean and makes sure
@@ -11,7 +12,7 @@ export const revalidate = 0;
 
 export default async function AdminSeoPage() {
   const seoEntries = await fetchSeoEntries();
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://example.com";
+  const baseUrl = siteConfig.url;
 
   // Merge config with stored data
   const pagesWithSeo = seoPages.map((page) => {

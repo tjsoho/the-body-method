@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { seoPages } from "@/config/seo-pages";
 import { fetchSeoEntry } from "@/data/seo";
-import { siteConfig, siteConfigReady } from "@/config/site";
+import { siteConfig, siteConfigReady, siteIsPublic } from "@/config/site";
 
 /**
  * Per-page meta builder.
@@ -32,6 +32,17 @@ const ROBOTS_INDEX = {
     "max-image-preview": "large",
     "max-snippet": -1,
   },
+} as const;
+
+/**
+ * What a vercel.app build or a laptop says instead. The page still carries
+ * its canonical, its card and its schema, so what the studio sees is what
+ * Google would be handed. It just is not handed it yet.
+ */
+const ROBOTS_NOINDEX = {
+  index: false,
+  follow: false,
+  googleBot: { index: false, follow: false },
 } as const;
 
 export async function buildPageMetadata(
@@ -70,7 +81,7 @@ export async function buildPageMetadata(
 
   return {
     ...base,
-    robots: ROBOTS_INDEX,
+    robots: siteIsPublic ? ROBOTS_INDEX : ROBOTS_NOINDEX,
     alternates: { canonical: canonicalUrl },
     openGraph: {
       title,

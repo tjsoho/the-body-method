@@ -22,7 +22,7 @@ function line(label: string, href: string, description?: string | null): string 
 }
 
 export async function GET() {
-    const baseUrl = siteConfig.url || "https://example.com";
+    const baseUrl = siteConfig.url;
     const parts: string[] = [];
 
     const title = siteConfig.name || "Site";

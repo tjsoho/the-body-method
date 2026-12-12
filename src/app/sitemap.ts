@@ -36,7 +36,7 @@ const STATIC_ROUTES: Array<{
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = siteConfig.url || "https://example.com";
+    const baseUrl = siteConfig.url;
     const now = new Date();
 
     const entries: MetadataRoute.Sitemap = STATIC_ROUTES.map((r) => ({
