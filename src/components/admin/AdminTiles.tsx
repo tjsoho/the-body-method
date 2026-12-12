@@ -14,7 +14,9 @@ import {
     Mail,
     Menu,
     MessageCircleQuestion,
+    ScrollText,
     Search,
+    ShieldCheck,
     Sparkles,
     Tag,
     Users,
@@ -125,6 +127,34 @@ const sections: AdminTileSection[] = [
                 icon: BookOpen,
                 title: "Book",
                 description: "The booking rows and where each one sends people.",
+            },
+        ],
+    },
+    {
+        title: "Legal",
+        description:
+            "Terms, privacy and the disclaimer. The wording is the studio's, so read a change twice before you save it.",
+        tiles: [
+            {
+                href: "/admin/terms-policies",
+                icon: ScrollText,
+                title: "Terms + Policies",
+                description:
+                    "Purchases, direct debit, cancellations, children and the waivers.",
+            },
+            {
+                href: "/admin/privacy-copyright",
+                icon: ShieldCheck,
+                title: "Privacy + Copyright",
+                description:
+                    "What you collect, how it is used, and who owns the material.",
+            },
+            {
+                href: "/admin/disclaimer",
+                icon: Info,
+                title: "Disclaimer",
+                description:
+                    "The limits of what the website's information is for.",
             },
         ],
     },

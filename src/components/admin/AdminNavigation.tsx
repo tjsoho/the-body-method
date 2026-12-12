@@ -63,24 +63,24 @@ const AdminNavigation = () => {
             description: "Latest articles"
         },
         {
-            href: "/faqs",
+            href: "/faq",
             label: "FAQs",
             description: "Frequently asked questions"
         },
         {
-            href: "/privacy-policy",
-            label: "Privacy Policy",
-            description: "Privacy policy and terms"
+            href: "/terms-policies",
+            label: "Terms + Policies",
+            description: "Terms, cancellations and the waivers"
         },
         {
-            href: "/terms-and-conditions",
-            label: "Terms & Conditions",
-            description: "Terms and conditions"
+            href: "/privacy-copyright",
+            label: "Privacy + Copyright",
+            description: "Privacy policy and copyright"
         },
         {
-            href: "/terms-of-use",
-            label: "Terms of Use",
-            description: "Website terms of use"
+            href: "/disclaimer",
+            label: "Disclaimer",
+            description: "Website disclaimer"
         }
     ];
 

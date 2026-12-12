@@ -130,6 +130,30 @@ export const seoPages: SeoPageConfig[] = [
       "Get in touch with The Body Method and find our Tugun Beach and Cornerstone studios on the Gold Coast.",
   },
   {
+    slug: "terms-policies",
+    path: "/terms-policies",
+    label: "Terms + Policies",
+    defaultTitle: "Terms & Policies | The Body Method",
+    defaultDescription:
+      "The Body Method's terms and conditions: purchases, direct debit, refunds, introductory offers, class attendance and cancellations, children and our waivers.",
+  },
+  {
+    slug: "privacy-copyright",
+    path: "/privacy-copyright",
+    label: "Privacy + Copyright",
+    defaultTitle: "Privacy + Copyright | The Body Method",
+    defaultDescription:
+      "How The Body Method collects, uses and protects your personal information, and the copyright that applies to the material on this website.",
+  },
+  {
+    slug: "disclaimer",
+    path: "/disclaimer",
+    label: "Disclaimer",
+    defaultTitle: "Disclaimer | The Body Method",
+    defaultDescription:
+      "The limits of the information published on The Body Method's website, and why it does not take the place of professional or medical advice.",
+  },
+  {
     slug: "book",
     path: "/book",
     label: "Book",

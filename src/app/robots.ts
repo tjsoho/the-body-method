@@ -1,5 +1,5 @@
 import { MetadataRoute } from "next";
-import { siteConfig } from "@/config/site";
+import { siteConfig, siteIsPublic } from "@/config/site";
 
 /**
  * robots.txt — welcomes every major search engine and AI crawler by name,
@@ -66,7 +66,16 @@ const SOCIAL_BOTS = [
 ];
 
 export default function robots(): MetadataRoute.Robots {
-    const baseUrl = siteConfig.url || "https://example.com";
+    const baseUrl = siteConfig.url;
+
+    // A vercel.app build or a laptop. Everything renders, nothing is
+    // invited in. This turns itself off once the site answers on the
+    // studio's own domain.
+    if (!siteIsPublic) {
+        return {
+            rules: [{ userAgent: "*", disallow: "/" }],
+        };
+    }
 
     return {
         rules: [
