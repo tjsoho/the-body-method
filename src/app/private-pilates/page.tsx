@@ -36,6 +36,14 @@ const ROW_STYLE = {
     fontSize: 17,
     lineHeight: 1.5,
     color: "var(--tbm-text-body)",
+    /**
+     * RichText writes margin: 0 inline on every paragraph it emits, which
+     * no stylesheet can outrank, so a blank line in this row would render
+     * with no gap at all. The gap has to come from here.
+     */
+    display: "flex",
+    flexDirection: "column",
+    gap: 18,
 } as const;
 
 function PriceList({ column }: { column: PriceColumn }) {
