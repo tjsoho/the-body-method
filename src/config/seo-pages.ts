@@ -161,4 +161,13 @@ export const seoPages: SeoPageConfig[] = [
     defaultDescription:
       "Book Reformer Pilates, mat Pilates, yoga, barre or Private Pilates at The Body Method. Start the 21-Day Immersion, view the timetable or sign in as a member.",
   },
+  {
+    slug: "timetable",
+    path: "/timetable",
+    label: "Timetable",
+    defaultTitle:
+      "Class Timetable | Reformer, Pilates, Yoga & Barre in Tugun | The Body Method",
+    defaultDescription:
+      "See every class at The Body Method's Tugun Beach and Cornerstone studios, two weeks ahead. Filter by studio or teacher, check spots left and book your place.",
+  },
 ];

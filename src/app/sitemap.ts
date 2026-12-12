@@ -28,6 +28,7 @@ const STATIC_ROUTES: Array<{
     { path: "/life-at-tbm", changeFrequency: "monthly", priority: 0.7 },
     { path: "/about", changeFrequency: "monthly", priority: 0.6 },
     { path: "/book", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/timetable", changeFrequency: "daily", priority: 0.9 },
     { path: "/faq", changeFrequency: "monthly", priority: 0.6 },
     { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
     { path: "/terms-policies", changeFrequency: "yearly", priority: 0.3 },
