@@ -2,14 +2,24 @@
                         NOTES
    The renderer the three legal pages share.
 
-   Forest band at the top, then an optional intro and jump list,
-   then every section in the site's own two-column rhythm: the
-   heading in the left five columns, the copy in the right six,
-   so the text column stays in one place all the way down a long
-   document.
+   Forest band at the top, then an optional intro, then every
+   section in the site's own two-column rhythm: the heading in the
+   left five columns, the copy in the right six, so the text column
+   stays in one place all the way down a long document.
 
-   Each section carries the anchor id old inbound links point at,
-   and sits a little below the sticky header when jumped to.
+   Each section still carries the anchor id old inbound links point
+   at, such as /terms-policies#attendance-cancellations, and sits a
+   little below the sticky header when jumped to. The page no longer
+   lists those anchors. A jump list is worth its space over a handful
+   of destinations, and these documents have ten.
+
+   Copy comes through RichText, which sets margin: 0 on every
+   paragraph it emits. An inline style outranks a stylesheet, so the
+   paragraph spacing has to come from the container. That is what the
+   flex column and gap on each Reveal below are doing. Take them away
+   and a blank line in the editor renders no differently from a line
+   break, which is how twenty paragraphs of privacy policy ended up
+   in one unbroken slab.
 ************************************************************ */
 
 import Reveal from "@/components/motion/Reveal";
@@ -24,13 +34,19 @@ const BODY_STYLE = {
     color: "var(--tbm-text-body)",
 } as const;
 
-export default function LegalPage({ content }: { content: LegalContent }) {
-    const { hero, intro, jumpToLabel, sections, footnote } = content;
+/**
+ * What puts air between paragraphs. RichText emits each one with an
+ * inline margin of 0, which no stylesheet can outrank, so the gap has
+ * to come from the parent.
+ */
+const PROSE_STACK = {
+    display: "flex",
+    flexDirection: "column",
+    gap: 18,
+} as const;
 
-    const jumpTo = sections.filter(
-        (section) => section.navLabel.trim() && section.id.trim(),
-    );
-    const showJumpTo = Boolean(jumpToLabel.trim()) && jumpTo.length > 0;
+export default function LegalPage({ content }: { content: LegalContent }) {
+    const { hero, intro, sections, footnote } = content;
 
     /**
      * Headings sit in the left five columns and the copy in the right six,
@@ -51,74 +67,21 @@ export default function LegalPage({ content }: { content: LegalContent }) {
         >
             <BandHero content={hero} />
 
-            {/* ============ INTRO + JUMP LIST ============ */}
-            {(intro.trim() || showJumpTo) && (
+            {/* ============ INTRO ============ */}
+            {intro.trim() && (
                 <section style={{ paddingTop: 64, paddingBottom: 8 }}>
-                    <div
-                        className="tbm-wrap tbm-g12"
-                        style={{ rowGap: 40, alignItems: "start" }}
-                    >
-                        {showJumpTo && (
-                            <Reveal amount={0.3} className="tbm-c-l5">
-                                <nav aria-label="On this page">
-                                    <p
-                                        className="tbm-lbl"
-                                        style={{
-                                            margin: 0,
-                                            paddingBottom: 16,
-                                            color: "var(--tbm-bronze-label)",
-                                            fontSize: 13,
-                                        }}
-                                    >
-                                        {jumpToLabel}
-                                    </p>
-                                    <ul
-                                        style={{
-                                            margin: 0,
-                                            padding: 0,
-                                            listStyle: "none",
-                                            display: "flex",
-                                            flexDirection: "column",
-                                            gap: 10,
-                                            borderTop:
-                                                "1px solid var(--tbm-rule)",
-                                            paddingTop: 16,
-                                        }}
-                                    >
-                                        {jumpTo.map((section) => (
-                                            <li key={section.id}>
-                                                <a
-                                                    href={`#${section.id}`}
-                                                    className="tbm-lbl"
-                                                    style={{
-                                                        fontSize: 12,
-                                                        color: "var(--tbm-text-muted)",
-                                                        textDecoration: "none",
-                                                        minHeight: 0,
-                                                    }}
-                                                >
-                                                    {section.navLabel}
-                                                </a>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </nav>
-                            </Reveal>
-                        )}
-
-                        {intro.trim() && (
-                            <Reveal
-                                amount={0.3}
-                                delay={0.08}
-                                className={showJumpTo ? "tbm-c-r" : "tbm-c-l7"}
-                            >
-                                <RichText
-                                    className="tbm-rich"
-                                    value={intro}
-                                    style={BODY_STYLE}
-                                />
-                            </Reveal>
-                        )}
+                    <div className="tbm-wrap tbm-g12">
+                        <Reveal
+                            amount={0.3}
+                            className="tbm-c-l7"
+                            style={PROSE_STACK}
+                        >
+                            <RichText
+                                className="tbm-rich"
+                                value={intro}
+                                style={BODY_STYLE}
+                            />
+                        </Reveal>
                     </div>
                 </section>
             )}
@@ -182,7 +145,11 @@ export default function LegalPage({ content }: { content: LegalContent }) {
                                     </Reveal>
                                 )}
                                 {section.body.trim() && (
-                                    <Reveal amount={0.2} delay={0.12}>
+                                    <Reveal
+                                        amount={0.2}
+                                        delay={0.12}
+                                        style={PROSE_STACK}
+                                    >
                                         <RichText
                                             className="tbm-rich"
                                             value={section.body}
@@ -206,7 +173,11 @@ export default function LegalPage({ content }: { content: LegalContent }) {
                     }}
                 >
                     <div className="tbm-wrap tbm-g12">
-                        <Reveal amount={0.3} className="tbm-c-l7">
+                        <Reveal
+                            amount={0.3}
+                            className="tbm-c-l7"
+                            style={PROSE_STACK}
+                        >
                             <RichText
                                 className="tbm-rich"
                                 value={footnote}

@@ -24,8 +24,6 @@ export type LegalSection = {
      * inbound link.
      */
     id: string;
-    /** Shown in the jump list. Blank keeps the section out of it. */
-    navLabel: string;
     /** Blank renders no heading, for a section that just runs on. */
     heading: string;
     /** An emphasised line between the heading and the body. Optional. */
@@ -36,10 +34,8 @@ export type LegalSection = {
 
 export type LegalContent = {
     hero: BandHeroContent;
-    /** Rich text above the jump list. Optional. */
+    /** Rich text above the sections. Optional. */
     intro: string;
-    /** Blank hides the jump list however many sections carry a label. */
-    jumpToLabel: string;
     sections: LegalSection[];
     /** A closing note, e.g. when the terms were last reviewed. Optional. */
     footnote: string;
