@@ -35,9 +35,9 @@
     --tbm-on-dark-bronze: #a88d66;   /* small labels on forest only */
     --tbm-on-dark-sage-soft: #a9bfae;
 
-    /* Fonts (loaded via next/font in layout.tsx) */
-    --font-lora: "Lora", Georgia, serif;
-    --font-hanken: "Hanken Grotesk", system-ui, sans-serif;
+    /* Fonts: see the html rule below. They are deliberately not set
+       here, because :root would outrank the variables layout.tsx puts
+       on <html> and the real faces would never be reached. */
 
     /* Keep ONLY the hsl tokens that shadcn primitives still read.
        Everything else above is TBM-brand only. */
@@ -61,6 +61,17 @@
     --input: 0 0% 89.8%;
     --ring: 0 0% 3.9%;
     --radius: 0.5rem;
+}
+
+/* The last word on the two brand faces belongs to layout.tsx, which puts
+   --font-lora and --font-hanken on <html> as a class. A class outranks
+   this element selector, so these two lines only ever apply if that class
+   is missing. They are the safety net, not the setting. Do not move them
+   into :root: that outranks the class and the real faces go unused, which
+   is a hard thing to spot because Georgia is a passable stand-in. */
+html {
+    --font-lora: Georgia, serif;
+    --font-hanken: system-ui, sans-serif;
 }
 
 html,
