@@ -639,6 +639,9 @@ a:hover {
  * above 900px is this media query, so the server HTML is correct at
  * both widths.                                                         */
 .tbm-exp-panel {
+    /* No gap here on purpose. The one page that uses this passes its own
+       marginBottom through RichText's style prop, which spreads after the
+       inline margin: 0 and so wins. A gap here would double that. */
     overflow: hidden;
     max-height: 0;
     opacity: 0;
@@ -892,7 +895,16 @@ a:hover {
    as one that used to be hard-coded in the page. On dark sections
    the forest default would disappear, so those get the cream. */
 .tbm-rich-on-dark a { color: var(--tbm-cream); }
-.tbm-rich + .tbm-rich { margin-top: 18px; }
+/* There was a `.tbm-rich + .tbm-rich { margin-top: 18px }` here, and it
+   never once applied. RichText writes `margin: 0` INLINE on every
+   paragraph it emits, and an inline style outranks any stylesheet, so
+   the rule lost every time while looking like spacing was handled. It
+   cost the legal pages their paragraph breaks before anyone spotted it.
+
+   The gap between paragraphs belongs to whatever contains them: a flex
+   column with a gap, which an inline margin cannot reach. Every caller
+   does it that way. If copy of yours is running together, give its
+   container the gap rather than reaching for a rule here. */
 
 /* ──────────────────────────────────────────────────────────────
    Admin sign-in.
