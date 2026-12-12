@@ -56,8 +56,17 @@ const STATIC_ROUTES: Array<{
  * here.
  *
  * A slug that is not in this map is ignored, which is the safe way
- * round: a new row can no longer invent a URL on its own. When a new
- * page is added, it needs a line here and a line in STATIC_ROUTES.
+ * round: a new row can no longer invent a URL on its own.
+ *
+ * So any page that calls getPage needs a line here, as well as its line
+ * in STATIC_ROUTES. The second one is the half people remember, because
+ * STATIC_ROUTES is about routes and this is about content, and adding a
+ * page sends you looking for routes.
+ *
+ * Miss this one and nothing breaks, which is the problem. The page
+ * stays in the sitemap. It just reports the build time as its
+ * last-modified date for ever, and carries on doing that after the
+ * client has edited it. Nobody ever notices a stale date.
  */
 const SLUG_TO_ROUTE: Record<string, string> = {
     home: "/",
