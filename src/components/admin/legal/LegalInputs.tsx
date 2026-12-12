@@ -6,7 +6,7 @@
 
    Terms + Policies, Privacy + Copyright and the Disclaimer are
    the same shape, so they get the same four-part form: the
-   forest band at the top, the intro and its jump list, the
+   forest band at the top, the intro, the
    sections themselves, and a closing note.
 
    Everything the page renders is here, including the anchors old
@@ -17,7 +17,6 @@ import { useState } from "react";
 import {
     FieldGroup,
     RichTextInput,
-    TextInput,
 } from "@/components/admin/_shared/form-primitives";
 import { EditorShell } from "@/components/admin/_shared/EditorShell";
 import { BandHeroFields } from "@/components/admin/_shared/HeroFields";
@@ -29,7 +28,7 @@ type SectionKey = "hero" | "intro" | "sections" | "footnote";
 
 const SECTIONS: { value: SectionKey; label: string }[] = [
     { value: "hero", label: "1. Hero" },
-    { value: "intro", label: "2. Intro + jump list" },
+    { value: "intro", label: "2. Intro" },
     { value: "sections", label: "3. Sections" },
     { value: "footnote", label: "4. Closing note" },
 ];
@@ -93,8 +92,8 @@ export default function LegalInputs({
 
             {section === "intro" && (
                 <FieldGroup
-                    title="Intro and jump list"
-                    description="The copy above the sections, and the list of links that jumps down to them."
+                    title="Intro"
+                    description="The copy that sits above the sections."
                 >
                     <RichTextInput
                         label="Intro copy"
@@ -103,21 +102,6 @@ export default function LegalInputs({
                         rows={6}
                         hint="Optional"
                     />
-                    <TextInput
-                        label="Jump list heading"
-                        value={content.jumpToLabel}
-                        onChange={(jumpToLabel) =>
-                            setField("jumpToLabel", jumpToLabel)
-                        }
-                        placeholder="JUMP TO:"
-                        size="md"
-                        hint="Leave blank to hide the list"
-                    />
-                    <p className="text-[11px] leading-relaxed text-brand-black/45">
-                        The list itself is built from the sections. A section
-                        appears in it once it has a jump list label, which you
-                        set under Sections.
-                    </p>
                 </FieldGroup>
             )}
 

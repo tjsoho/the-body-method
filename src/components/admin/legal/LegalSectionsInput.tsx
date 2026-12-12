@@ -58,7 +58,6 @@ export default function LegalSectionsInput({
                             ...sections,
                             {
                                 id: "",
-                                navLabel: "",
                                 heading: "",
                                 lede: "",
                                 body: "",
@@ -106,22 +105,13 @@ export default function LegalSectionsInput({
                         hint="Leave blank for a block of copy with no heading"
                     />
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        <TextInput
-                            label="Jump list label"
-                            value={section.navLabel}
-                            onChange={(navLabel) => patch(index, { navLabel })}
-                            placeholder="DIRECT DEBIT"
-                            hint="Blank keeps it out of the list"
-                        />
-                        <TextInput
-                            label="Link anchor"
-                            value={section.id}
-                            onChange={(id) => patch(index, { id })}
-                            placeholder="direct-debit"
-                            hint="Changing this breaks old links"
-                        />
-                    </div>
+                    <TextInput
+                        label="Link anchor"
+                        value={section.id}
+                        onChange={(id) => patch(index, { id })}
+                        placeholder="direct-debit"
+                        hint="Changing this breaks old links"
+                    />
                     <p className="-mt-1 text-[11px] leading-relaxed text-brand-black/45">
                         The anchor is the end of the web address that jumps
                         straight to this section, as in{" "}
