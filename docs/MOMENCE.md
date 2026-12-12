@@ -53,7 +53,34 @@ Session types, as the plugin defines them: `private`, `special-event`,
 `special-event-new`, `retreat`, `fitness`, `course`, `course-class`,
 `semester`, `recital`.
 
-### 2. The plugin's private booking API
+### 2. The pass and membership records
+
+The landing payload says which products the studio shows
+publicly, with ids and a display order, but no prices:
+
+```
+GET https://api.momence.com/schedule/GetLatestStandalone
+    ?hostUrl=the-body-method-QJrwuU&timezoneOffset=10&excludeCollections=true
+```
+
+The price lives on a per-product record, which is public and
+needs no token:
+
+```
+GET https://momence.com/_api/primary/plugin/memberships/{id}
+```
+
+It carries `price`, `currency`, `type` (`subscription` or
+`package-events`), `numberOfEvents`, `duration` + `durationUnit`,
+`autoRenew` and `activateOnFirstUse`, along with the studio's
+full terms and privacy policy, which is why each response is
+around 40 KB. `src/lib/momence-passes.ts` reads all 25 of these
+once an hour and throws the legal text away.
+
+There is no bulk endpoint. This was found by watching what a
+checkout page loads, not from any documentation.
+
+### 3. The plugin's private booking API
 
 Momence's own plugin books through these. We do **not** use them.
 
@@ -86,7 +113,7 @@ be an undocumented API that can change without notice, and it would
 mean holding customer refresh tokens, which is a real obligation we do
 not have today.
 
-### 3. Checkout pages, and the embeds
+### 4. Checkout pages, and the embeds
 
 All of these are Momence's own pages. None of them sets
 `X-Frame-Options` or a `frame-ancestors` policy, so all can be
@@ -115,13 +142,41 @@ traffic. Classes open in a new tab instead.
 - 2 studios: Tugun Beach (312444), Cornerstone Studio (312445)
 - 25 teachers
 - ~15 classes a day across both studios
-- 24 memberships and passes, from the $99 21-day immersion to 50-class
-  packs
+- 41 products, of which 24 are flagged "featured at checkout" and
+  are the only ones shown publicly. The hidden 17 are retired
+  Black Friday packs, two staff industry rates, a VIP variant and
+  a migration placeholder
+- 19 distinct class names across the two studios
 - 1 appointment board, "Private Appointments": Initial Consult
   (60 min, $100), Returning Client Private Session (60 min, $100),
   Duet Session (60 min, $65)
 - Gift cards
 - No courses and no on-demand video on this account
+
+## Kinds of class
+
+Momence has no category on a session. It has a name, and the
+studio names classes for the people who already come: "Studio
+Pilates", "Power Pilates", "Yin, Roll, + Release". Our classes
+page groups them the way a stranger would look for them.
+
+`src/config/class-types.ts` joins the two with one regex per
+category, which is what lets "View times" on a class card open
+the timetable already filtered.
+
+Checked against every class scheduled over four weeks in
+December 2026: nineteen distinct names, all matched. Two were
+settled by reading the studio's own description rather than
+guessing from the name. "Strength + Stretch" says it uses the
+reformer. "Power Pilates" is mat work at Cornerstone.
+
+Useful rule of thumb, taken from the membership names rather
+than assumed: **Tugun Beach is the Reformer studio, Cornerstone
+is the Mat studio.**
+
+A class whose name matches nothing still shows on the timetable.
+It is simply not reachable through a category filter until a
+pattern covers it, which is the right way round.
 
 ## If any of this breaks
 

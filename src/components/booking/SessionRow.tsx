@@ -16,6 +16,7 @@
    screen reader.
 ************************************************************ */
 
+import Image from "next/image";
 import { useId, useState } from "react";
 import type { TimetableSession } from "@/lib/momence";
 import {
@@ -77,6 +78,32 @@ export default function SessionRow({ session }: { session: TimetableSession }) {
 
             {/* ---- what and who ---- */}
             <div className="tbm-tt-what">
+                {/* The studio sets one photo per class type in Momence, so
+                    these are the studio's own pictures rather than stock.
+                    alt is empty on purpose: the class name sits right
+                    beside it, and repeating it only makes a screen reader
+                    say everything twice. */}
+                {session.image ? (
+                    <Image
+                        className="tbm-tt-thumb"
+                        src={session.image}
+                        alt=""
+                        /* 144 is the 72px box at 2x. No sizes prop: on a
+                           fixed-width image Next reads one as a signal to
+                           build the whole device-width srcset, and the
+                           browser then pulls a 3840px version of a
+                           thumbnail. */
+                        width={144}
+                        height={144}
+                        style={
+                            session.isCancelled
+                                ? { filter: "grayscale(1)", opacity: 0.5 }
+                                : undefined
+                        }
+                    />
+                ) : null}
+
+                <div className="tbm-tt-whattext">
                 <h3
                     style={{
                         margin: 0,
@@ -121,6 +148,7 @@ export default function SessionRow({ session }: { session: TimetableSession }) {
                         ) : null}
                     </>
                 ) : null}
+                </div>
             </div>
 
             {/* ---- spots and price ---- */}

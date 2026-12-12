@@ -21,6 +21,7 @@
 ************************************************************ */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CLASS_TYPES } from "@/config/class-types";
 import { MOMENCE_SITE, MOMENCE_HOST_SLUG } from "@/config/momence";
 import type { TimetableFilters, TimetablePage, TimetableSession } from "@/lib/momence";
 import SessionRow from "./SessionRow";
@@ -34,12 +35,31 @@ type Props = {
     filters: TimetableFilters;
     /** The first day, already fetched on the server. Null if that failed. */
     initial: TimetablePage | null;
+    /**
+     * A CLASS_TYPES id the page arrived with, from a "View times"
+     * link on /classes. The server has already applied it, so this
+     * only has to agree with what is on screen.
+     */
+    initialClassType?: string | null;
+    /**
+     * Which day to open on. Normally today, but arriving with a
+     * class filter opens on the next day that actually has that
+     * class, so nobody lands on an empty list.
+     */
+    initialDay?: string;
 };
 
 type Status = "ready" | "loading" | "failed";
 
-export default function Timetable({ days, filters, initial }: Props) {
-    const [day, setDay] = useState(days[0]);
+export default function Timetable({
+    days,
+    filters,
+    initial,
+    initialClassType = null,
+    initialDay,
+}: Props) {
+    const [day, setDay] = useState(initialDay ?? days[0]);
+    const [classType, setClassType] = useState<string | null>(initialClassType);
     const [studioId, setStudioId] = useState<number | null>(null);
     const [teacherId, setTeacherId] = useState<number | null>(null);
     const [openOnly, setOpenOnly] = useState(false);
@@ -58,6 +78,7 @@ export default function Timetable({ days, filters, initial }: Props) {
         setStatus("loading");
 
         const params = new URLSearchParams({ day });
+        if (classType) params.set("class", classType);
         if (studioId) params.set("studioId", String(studioId));
         if (teacherId) params.set("teacherId", String(teacherId));
 
@@ -73,7 +94,7 @@ export default function Timetable({ days, filters, initial }: Props) {
             setSessions([]);
             setStatus("failed");
         }
-    }, [day, studioId, teacherId]);
+    }, [day, classType, studioId, teacherId]);
 
     useEffect(() => {
         if (primed.current) {
@@ -87,7 +108,8 @@ export default function Timetable({ days, filters, initial }: Props) {
         ? sessions.filter((s) => !s.isCancelled && (!s.isFull || s.waitlistOpen))
         : sessions;
 
-    const clearable = studioId !== null || teacherId !== null || openOnly;
+    const clearable =
+        classType !== null || studioId !== null || teacherId !== null || openOnly;
 
     return (
         <section
@@ -133,6 +155,23 @@ export default function Timetable({ days, filters, initial }: Props) {
 
                 {/* ============ FILTERS ============ */}
                 <div className="tbm-tt-filters">
+                    <label className="tbm-tt-field">
+                        <span className="tbm-lbl" style={{ color: "var(--tbm-text-subtle)" }}>
+                            Class
+                        </span>
+                        <select
+                            value={classType ?? ""}
+                            onChange={(e) => setClassType(e.target.value || null)}
+                        >
+                            <option value="">All classes</option>
+                            {CLASS_TYPES.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                    {t.label}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
                     <label className="tbm-tt-field">
                         <span className="tbm-lbl" style={{ color: "var(--tbm-text-subtle)" }}>
                             Studio
@@ -181,6 +220,7 @@ export default function Timetable({ days, filters, initial }: Props) {
                             type="button"
                             className="tbm-tt-clear"
                             onClick={() => {
+                                setClassType(null);
                                 setStudioId(null);
                                 setTeacherId(null);
                                 setOpenOnly(false);

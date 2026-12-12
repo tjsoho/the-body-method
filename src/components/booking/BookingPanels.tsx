@@ -31,6 +31,9 @@ type Props = {
     initial: TimetablePage | null;
     /** Which tab to open on, read from the URL on the server. */
     openOn: Panel;
+    /** Passed straight through to the timetable. Both come from ?class=. */
+    initialClassType?: string | null;
+    initialDay?: string;
 };
 
 const TABS: { id: Panel; label: string }[] = [
@@ -38,7 +41,14 @@ const TABS: { id: Panel; label: string }[] = [
     { id: "appointments", label: "Private & duet" },
 ];
 
-export default function BookingPanels({ days, filters, initial, openOn }: Props) {
+export default function BookingPanels({
+    days,
+    filters,
+    initial,
+    openOn,
+    initialClassType = null,
+    initialDay,
+}: Props) {
     const [panel, setPanel] = useState<Panel>(openOn);
     /** Once opened, the frame stays mounted so going back is instant. */
     const [appointmentsSeen, setAppointmentsSeen] = useState(openOn === "appointments");
@@ -85,7 +95,13 @@ export default function BookingPanels({ days, filters, initial, openOn }: Props)
                 aria-labelledby="tbm-tab-classes"
                 hidden={panel !== "classes"}
             >
-                <Timetable days={days} filters={filters} initial={initial} />
+                <Timetable
+                        days={days}
+                        filters={filters}
+                        initial={initial}
+                        initialClassType={initialClassType}
+                        initialDay={initialDay}
+                    />
             </div>
 
             <div

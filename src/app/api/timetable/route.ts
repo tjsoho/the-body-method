@@ -39,6 +39,9 @@ export async function GET(request: Request) {
         day,
         studioId: positiveInt(params.get("studioId")),
         teacherId: positiveInt(params.get("teacherId")),
+        // An id we do not know simply means no filter, so there is
+        // nothing to validate here beyond passing it along.
+        classType: params.get("class"),
         page,
     });
 

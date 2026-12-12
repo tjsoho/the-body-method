@@ -17,7 +17,10 @@
 import type { Metadata } from "next";
 import { BandHero } from "@/components/core/PageHero";
 import BookingPanels from "@/components/booking/BookingPanels";
+import PassGrid from "@/components/booking/PassGrid";
 import { getTimetable, getTimetableFilters, studioDayKeys } from "@/lib/momence";
+import { getPasses } from "@/lib/momence-passes";
+import { findClassType } from "@/config/class-types";
 import getPage from "@/server-actions/page";
 import { externalLinkProps } from "@/utils/links";
 import { buildPageMetadata } from "@/utils/seo";
@@ -39,21 +42,45 @@ export async function generateMetadata(): Promise<Metadata> {
     return buildPageMetadata(TIMETABLE_SLUG);
 }
 
-type Search = { book?: string };
+type Search = { book?: string; class?: string };
 
 export default async function TimetablePage({
     searchParams,
 }: {
     searchParams: Promise<Search>;
 }) {
-    const [page, filters, { book }] = await Promise.all([
+    const [page, filters, passGroups, { book, class: classParam }] = await Promise.all([
         getPage<TimetablePageProps>(TIMETABLE_SLUG, timetableFallbackData),
         getTimetableFilters(),
+        getPasses(),
         searchParams,
     ]);
 
     const days = studioDayKeys(TIMETABLE_DAYS);
-    const initial = await getTimetable({ day: days[0] });
+    const classType = findClassType(classParam)?.id ?? null;
+
+    /* Opening day.
+
+       Without a class filter it is today, and one fetch does it.
+
+       With one, today is very often the wrong answer: Restorative
+       Yoga runs three times a month, so "View times" on the classes
+       page would land on an empty list and read as if the studio had
+       stopped running it. So the first week is checked at once and
+       the page opens on the first day that actually has it. A week
+       is the cap on purpose: past that the honest answer is an empty
+       day with the filter visible, not a jump a fortnight ahead. */
+    const lookahead = classType ? Math.min(7, days.length) : 1;
+    const firstWeek = await Promise.all(
+        days
+            .slice(0, lookahead)
+            .map((day) => getTimetable({ day, classType }).then((r) => ({ day, r }))),
+    );
+    const firstWithClasses = firstWeek.find((d) => (d.r?.sessions.length ?? 0) > 0);
+    const opening = firstWithClasses ?? firstWeek[0];
+
+    const initialDay = opening.day;
+    const initial = opening.r;
 
     const { hero, intro, passes } = page.content;
 
@@ -79,14 +106,21 @@ export default async function TimetablePage({
                 </section>
             ) : null}
 
+            <PassGrid groups={passGroups} />
+
             <BookingPanels
                 days={days}
                 filters={filters}
                 initial={initial}
+                initialClassType={classType}
+                initialDay={initialDay}
                 openOn={book === "appointments" ? "appointments" : "classes"}
             />
 
-            {/* ============ NO PASS YET ============ */}
+            {/* ============ CLOSING PROMPT ============ */}
+            {/* The passes are already on this page, so this band does
+                not sell them again. It catches the person who got to
+                the bottom without deciding anything. */}
             <section
                 style={{
                     background: "var(--tbm-forest)",

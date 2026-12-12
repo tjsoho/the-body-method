@@ -6,7 +6,6 @@
 ************************************************************ */
 
 import type { BandHeroContent } from "@/components/core/PageHero";
-import { BOOKING_URL } from "@/config/booking";
 
 export type PassPrompt = {
     heading: string;
@@ -46,14 +45,14 @@ export const timetableFallbackData: TimetablePageProps = {
             lines: [],
             emphasisLine: "",
         },
-        intro: "Every class at both studios, two weeks ahead. Pick a time and we will take you to checkout.",
+        intro: "Every class at both studios, two weeks ahead. Passes and memberships are below, then the schedule. Booking finishes on Momence, which is where your account and your pass already live.",
         passes: {
-            heading: "No pass yet?",
-            body: "New here? 21 days of unlimited classes across both studios for $99. Already know what you want? Class packs and memberships are on the memberships page.",
-            primaryLabel: "START MY 21 DAYS",
-            primaryHref: BOOKING_URL,
-            secondaryLabel: "SEE MEMBERSHIPS",
-            secondaryHref: "/memberships",
+            heading: "Not sure where to start?",
+            body: "Most people begin with the 21 day immersion and work out which teachers and class styles suit them. If you would rather be shown the ropes one to one first, book a private and we will build from there.",
+            primaryLabel: "SEE THE PASSES",
+            primaryHref: "#passes",
+            secondaryLabel: "ASK US A QUESTION",
+            secondaryHref: "/contact",
         },
     },
 };

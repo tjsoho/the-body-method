@@ -27,6 +27,7 @@
    the day Momence changes a field name only this file changes.
 ************************************************************ */
 
+import { findClassType } from "@/config/class-types";
 import {
     MOMENCE_FILTERS_TTL_SECONDS,
     MOMENCE_HOST_ID,
@@ -196,6 +197,8 @@ export type TimetableQuery = {
     day: string;
     studioId?: number | null;
     teacherId?: number | null;
+    /** A CLASS_TYPES id, e.g. "reformer". Null for every class. */
+    classType?: string | null;
     page?: number;
     pageSize?: number;
 };
@@ -221,13 +224,25 @@ export async function getTimetable(query: TimetableQuery): Promise<TimetablePage
 
     if (!raw) return null;
 
-    const sessions = (raw.payload ?? []).map(normalise);
-    const total = raw.pagination?.totalCount ?? sessions.length;
+    const all = (raw.payload ?? []).map(normalise);
+
+    /* Momence cannot filter by kind of class: a session carries a
+       name and nothing else to group by, so this is matched here
+       instead. It is safe to do after the fetch only because a day
+       holds at most about sixteen classes and pageSize is 40, so a
+       day always arrives whole and nothing can be filtered out of a
+       page we never asked for. */
+    const type = findClassType(query.classType);
+    const sessions = type ? all.filter((s) => type.pattern.test(s.name)) : all;
+
+    const total = type
+        ? sessions.length
+        : (raw.pagination?.totalCount ?? sessions.length);
 
     return {
         sessions,
         total,
-        hasMore: (page + 1) * pageSize < total,
+        hasMore: !type && (page + 1) * pageSize < total,
     };
 }
 
