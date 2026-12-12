@@ -65,6 +65,7 @@ const SLUG_TO_ROUTE: Record<string, string> = {
     memberships: "/memberships",
     "new-here": "/new-here",
     teachers: "/our-people",
+    timetable: "/timetable",
 };
 
 /**
