@@ -3,14 +3,24 @@ import { supabase } from "@/utils/supabase";
 import { siteConfig } from "@/config/site";
 
 /**
- * Dynamic sitemap. Revalidates every hour so admin edits in Supabase
- * (new pages, new blog posts) surface to Google without a redeploy,
- * without hammering the DB on every request.
+ * The sitemap.
+ *
+ * Revalidates hourly so a content edit in Supabase updates the dates
+ * Google sees without a redeploy, without hitting the database on
+ * every request.
+ *
+ * The one rule in here, learned the hard way: a row in the database is
+ * not a route. Routes live in the file system, so the list of them
+ * lives in this file, written down. The database is read only for when
+ * a page last changed, never for what pages exist. Doing it the other
+ * way round put a 404 in the sitemap and listed two pages twice.
  */
 export const revalidate = 3600;
 
-/** Top-level static routes known at build time. Add entries here when a
- *  new file-system route (not a Supabase-driven one) is added. */
+/**
+ * Every top-level route the site has. Add to this when you add a route
+ * under src/app, because nothing else will do it for you.
+ */
 const STATIC_ROUTES: Array<{
     path: string;
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
@@ -35,54 +45,92 @@ const STATIC_ROUTES: Array<{
     { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
 ];
 
+/**
+ * Which route each row of the `pages` table holds the copy for.
+ *
+ * The slugs are storage keys, not addresses, and the two came apart
+ * long ago: `teachers` is the copy for /our-people. The sitemap used to
+ * publish every slug as a top-level URL, which is why it advertised
+ * /teachers, a page that has never existed, and why /memberships and
+ * /new-here each appeared twice, once from the list above and once from
+ * here.
+ *
+ * A slug that is not in this map is ignored, which is the safe way
+ * round: a new row can no longer invent a URL on its own. When a new
+ * page is added, it needs a line here and a line in STATIC_ROUTES.
+ */
+const SLUG_TO_ROUTE: Record<string, string> = {
+    home: "/",
+    memberships: "/memberships",
+    "new-here": "/new-here",
+    teachers: "/our-people",
+};
+
+/**
+ * There is no /blog route in the app yet, and the blogs table is empty.
+ * It emits nothing today, so leaving the code here costs nothing, but
+ * the moment somebody writes the first post the sitemap would start
+ * handing Google /blog/<slug> for a page that does not exist. Turn this
+ * on in the same change that adds the route, not before.
+ */
+const BLOG_ROUTE_EXISTS = false;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl = siteConfig.url;
     const now = new Date();
 
-    const entries: MetadataRoute.Sitemap = STATIC_ROUTES.map((r) => ({
-        url: `${baseUrl}${r.path}`,
-        lastModified: now,
-        changeFrequency: r.changeFrequency,
-        priority: r.priority,
-    }));
+    /** When each route last changed, for the routes the database knows. */
+    const lastModified = new Map<string, Date>();
 
-    // Admin-managed pages (hero/about/etc. living in the `pages` table).
     try {
         const { data: pages } = await supabase
             .from("pages")
             .select("slug, updated_at");
         for (const row of pages ?? []) {
-            if (!row.slug || row.slug === "home" || row.slug === "footer")
-                continue;
-            entries.push({
-                url: `${baseUrl}/${row.slug}`,
-                lastModified: row.updated_at ? new Date(row.updated_at) : now,
-                changeFrequency: "monthly",
-                priority: 0.7,
-            });
+            const route = row.slug ? SLUG_TO_ROUTE[row.slug] : undefined;
+            if (!route || !row.updated_at) continue;
+            lastModified.set(route, new Date(row.updated_at));
         }
     } catch (err) {
-        console.error("sitemap: failed to load pages", err);
+        console.error("sitemap: failed to load page dates", err);
     }
 
-    // Blog posts.
-    try {
-        const { data: posts } = await supabase
-            .from("blogs")
-            .select("slug, updated_at, created_at");
-        for (const row of posts ?? []) {
-            if (!row.slug) continue;
-            const modified = row.updated_at || row.created_at;
-            entries.push({
-                url: `${baseUrl}/blog/${row.slug}`,
-                lastModified: modified ? new Date(modified) : now,
-                changeFrequency: "monthly",
-                priority: 0.6,
-            });
+    const entries: MetadataRoute.Sitemap = STATIC_ROUTES.map((r) => ({
+        url: `${baseUrl}${r.path}`,
+        lastModified: lastModified.get(r.path) ?? now,
+        changeFrequency: r.changeFrequency,
+        priority: r.priority,
+    }));
+
+    if (BLOG_ROUTE_EXISTS) {
+        try {
+            const { data: posts } = await supabase
+                .from("blogs")
+                .select("slug, updated_at, created_at");
+            for (const row of posts ?? []) {
+                if (!row.slug) continue;
+                const modified = row.updated_at || row.created_at;
+                entries.push({
+                    url: `${baseUrl}/blog/${row.slug}`,
+                    lastModified: modified ? new Date(modified) : now,
+                    changeFrequency: "monthly",
+                    priority: 0.6,
+                });
+            }
+        } catch (err) {
+            console.error("sitemap: failed to load blog posts", err);
         }
-    } catch (err) {
-        console.error("sitemap: failed to load blog posts", err);
     }
 
-    return entries;
+    /**
+     * Last guard. Nothing above should be able to produce the same URL
+     * twice now, but a duplicate in a sitemap is the kind of thing
+     * nobody notices for months, so it is worth the three lines.
+     */
+    const seen = new Set<string>();
+    return entries.filter((entry) => {
+        if (seen.has(entry.url)) return false;
+        seen.add(entry.url);
+        return true;
+    });
 }
