@@ -24,6 +24,17 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
       {
+        // Class photos on /timetable. The studio uploads one per
+        // class type in Momence, and Momence serves them at full
+        // size, around 180 KB each. Routing them through next/image
+        // is what turns fifteen of those into a thumbnail strip
+        // instead of 2.7 MB.
+        protocol: "https",
+        hostname: "images.momence.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
         protocol: "https",
         hostname: "cdn.shopify.com",
         port: "",

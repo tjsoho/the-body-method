@@ -23,6 +23,7 @@ import {
     classesFallbackData,
     type ClassesPageProps,
 } from "./_config";
+import { classTimesHref, findClassType } from "@/config/class-types";
 import { externalLinkProps } from "@/utils/links";
 
 export const dynamic = "force-dynamic";
@@ -112,15 +113,31 @@ export default async function ClassesPage() {
                                     {card.body}
                                 </p>
                                 <div style={{ marginTop: "auto", paddingTop: 4 }}>
-                                    <a
-                                        className="tbm-lnk"
-                                        href={cards.linkHref}
-                                        {...externalLinkProps(cards.linkHref)}
-                                        style={{ color: "var(--tbm-forest)" }}
-                                    >
-                                        {cards.linkLabel}{" "}
-                                        <span aria-hidden="true">&#8594;</span>
-                                    </a>
+                                    {/* Each card knows which kind of class it is,
+                                        so "view times" opens our own timetable
+                                        already filtered to it rather than dropping
+                                        everyone on the same unfiltered page. A card
+                                        id with no match falls back to the editable
+                                        link, which is where this used to go. */}
+                                    {(() => {
+                                        const href = findClassType(card.id)
+                                            ? classTimesHref(card.id)
+                                            : cards.linkHref;
+                                        return (
+                                            <a
+                                                className="tbm-lnk"
+                                                href={href}
+                                                {...externalLinkProps(href)}
+                                                style={{ color: "var(--tbm-forest)" }}
+                                            >
+                                                {cards.linkLabel}{" "}
+                                                <span aria-hidden="true">&#8594;</span>
+                                                <span className="tbm-sr-only">
+                                                    {` for ${card.title}`}
+                                                </span>
+                                            </a>
+                                        );
+                                    })()}
                                 </div>
                             </StaggerItem>
                         );
