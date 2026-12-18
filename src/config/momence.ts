@@ -50,21 +50,17 @@ export function momenceSessionUrl(sessionId: number): string {
 /**
  * Checkout for one pass or membership.
  *
- * Momence ignores the slug and routes on the id alone, so this
- * could be any word at all. It gets a real one anyway: the slug
- * is what shows in the address bar, and "x" in a link someone is
- * about to put a card into does not inspire much confidence.
+ * Momence publishes a short form, /m/<id>, that redirects to the
+ * full address with the product's real name in it. That beats
+ * building the slug here: this used to kebab-case the name we had
+ * read, which put our spelling of the product in the address bar
+ * instead of theirs. The redirect costs one hop on a click that is
+ * about to load a checkout anyway.
  */
-export function momenceMembershipUrl(membershipId: number, name: string): string {
-    const slug =
-        name
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/^-+|-+$/g, "") || "pass";
-    return `${MOMENCE_SITE}/The-Body-Method/membership/${slug}/${membershipId}`;
+export function momenceMembershipUrl(membershipId: number): string {
+    return `${MOMENCE_SITE}/m/${membershipId}`;
 }
 
-/** Momence's own appointments booker. Designed to be embedded. */
 export const MOMENCE_APPOINTMENTS_URL = `${MOMENCE_SITE}/appointments/${MOMENCE_HOST_ID}`;
 
 /** Momence's gift card shop. Designed to be embedded. */
@@ -111,6 +107,5 @@ export const MOMENCE_PRODUCTS = {
 export function momenceProductUrl(
     key: keyof typeof MOMENCE_PRODUCTS,
 ): string {
-    const p = MOMENCE_PRODUCTS[key];
-    return momenceMembershipUrl(p.id, p.name);
+    return momenceMembershipUrl(MOMENCE_PRODUCTS[key].id);
 }
