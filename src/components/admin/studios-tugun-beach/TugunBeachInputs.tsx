@@ -39,6 +39,7 @@ type SectionKey =
     | "reformer"
     | "privateBand"
     | "teachers"
+    | "location"
     | "faq"
     | "closing";
 
@@ -49,8 +50,9 @@ const SECTIONS: { value: SectionKey; label: string }[] = [
     { value: "reformer", label: "4. Reformer at TBM" },
     { value: "privateBand", label: "5. Private Pilates band" },
     { value: "teachers", label: "6. Teacher tiles" },
-    { value: "faq", label: "7. FAQ" },
-    { value: "closing", label: "8. Closing buttons" },
+    { value: "location", label: "7. Finding us" },
+    { value: "faq", label: "8. FAQ" },
+    { value: "closing", label: "9. Closing buttons" },
 ];
 
 export default function TugunBeachInputs({
@@ -83,6 +85,7 @@ export default function TugunBeachInputs({
     const setReformer = patch("reformer");
     const setBand = patch("privateBand");
     const setTeachers = patch("teachers");
+    const setLocation = patch("location");
     const setFaq = patch("faq");
     const setClosing = patch("closing");
 
@@ -350,6 +353,48 @@ export default function TugunBeachInputs({
                             />
                         </ListItemCard>
                     ))}
+                </FieldGroup>
+            )}
+
+            {section === "location" && (
+                <FieldGroup
+                    title="Finding us"
+                    description="The photo, the address and the directions button near the bottom of the page."
+                >
+                    <TextInput
+                        label="Heading"
+                        value={content.location.heading}
+                        onChange={(heading) => setLocation({ heading })}
+                    />
+                    <PhotoFields
+                        label="Location photo"
+                        image={content.location.image}
+                        imageAlt={content.location.imageAlt}
+                        usage="A shot of the shopfront or the entrance helps people find the door."
+                        onImageChange={(image) => setLocation({ image })}
+                        onAltChange={(imageAlt) => setLocation({ imageAlt })}
+                    />
+                    <TextAreaInput
+                        label="Address"
+                        value={content.location.address}
+                        onChange={(address) => setLocation({ address })}
+                        rows={2}
+                    />
+                    <CtaField
+                        label="Directions button"
+                        text={content.location.cta.label}
+                        action={content.location.cta.href}
+                        onTextChange={(label) =>
+                            setLocation({
+                                cta: { ...content.location.cta, label },
+                            })
+                        }
+                        onActionChange={(href) =>
+                            setLocation({
+                                cta: { ...content.location.cta, href },
+                            })
+                        }
+                    />
                 </FieldGroup>
             )}
 

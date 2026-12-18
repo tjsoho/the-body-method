@@ -510,8 +510,10 @@ export default async function CornerstonePage() {
                         </div>
                     </Reveal>
 
-                    {/* Location. Styled map placeholder until the real
-                        embed goes in, plus the address and directions. */}
+                    {/* Location: a photograph of the way in, the address
+                        and the directions button. This panel used to be a
+                        flat dark block standing in for a map embed that
+                        never came. */}
                     <Reveal
                         amount={0.2}
                         delay={0.05}
@@ -521,15 +523,31 @@ export default async function CornerstonePage() {
                             paddingLeft: "clamp(0px, 2vw, 24px)",
                         }}
                     >
-                        <div
-                            style={{
-                                width: "100%",
-                                aspectRatio: "3 / 2",
-                                background: "#1b2518",
-                            }}
-                            role="img"
-                            aria-label={grid.location.mapLabel}
-                        />
+                        {grid.location.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                                src={grid.location.image}
+                                alt={grid.location.imageAlt}
+                                style={{
+                                    width: "100%",
+                                    aspectRatio: "3 / 2",
+                                    objectFit: "cover",
+                                    objectPosition: "center",
+                                }}
+                            />
+                        ) : (
+                            /* Clearing the photo in the admin leaves the
+                               old block rather than a collapsed card. */
+                            <div
+                                style={{
+                                    width: "100%",
+                                    aspectRatio: "3 / 2",
+                                    background: "#1b2518",
+                                }}
+                                role="img"
+                                aria-label={grid.location.mapLabel}
+                            />
+                        )}
                         <p
                             style={{
                                 margin: "8px 0 0",
