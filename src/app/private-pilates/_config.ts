@@ -7,7 +7,7 @@
 ************************************************************ */
 
 import type { PhotoHeroContent } from "@/components/core/PageHero";
-import { BOOKING_URL } from "@/config/booking";
+import { APPOINTMENTS_URL } from "@/config/booking";
 import {
     HERO_VIDEO_DESKTOP,
     HERO_VIDEO_MOBILE,
@@ -149,7 +149,7 @@ export const privatePilatesFallbackData: PrivatePilatesPageProps = {
                     ],
                 },
             ],
-            cta: { label: "BOOK A PRIVATE", href: BOOKING_URL },
+            cta: { label: "BOOK A PRIVATE", href: APPOINTMENTS_URL },
             link: {
                 label: "TALK TO US ABOUT PRIVATE PILATES",
                 href: "/contact",

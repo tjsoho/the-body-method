@@ -86,3 +86,31 @@ export const MOMENCE_FILTERS_TTL_SECONDS = 3600;
  * request per product, so the pass list is held for an hour.
  */
 export const MOMENCE_PASSES_TTL_SECONDS = 3600;
+
+/* ************************************************************
+   The handful of products the site links to by name.
+
+   Most buttons want the timetable, where every pass is listed
+   and priced from Momence. These four are the ones the copy
+   names outright ("start my 21 days", "choose dual"), so sending
+   someone to a list to find the thing the button just promised
+   them is a step they should not have to take.
+
+   Ids come from the studio's Momence account and were checked
+   against the live checkout. If one is retired in Momence the
+   link 404s, which is why nothing else is hard-coded this way.
+************************************************************ */
+export const MOMENCE_PRODUCTS = {
+    immersion21Day: { id: 942216, name: "Find Your Flow: TBM 21 Day Immersion" },
+    unlimitedCornerstone: { id: 940616, name: "Unlimited Mat Classes - Cornerstone" },
+    unlimitedTugun: { id: 942187, name: "Unlimited Reformer Classes - Tugun Beach" },
+    dualStudio: { id: 942189, name: "Dual Studio Limited Membership" },
+} as const;
+
+/** Checkout for one of the named products above. */
+export function momenceProductUrl(
+    key: keyof typeof MOMENCE_PRODUCTS,
+): string {
+    const p = MOMENCE_PRODUCTS[key];
+    return momenceMembershipUrl(p.id, p.name);
+}

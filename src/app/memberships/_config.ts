@@ -11,7 +11,12 @@
 ************************************************************ */
 
 import type { PhotoHeroContent } from "@/components/core/PageHero";
-import { BOOKING_URL } from "@/config/booking";
+import {
+    APPOINTMENTS_URL,
+    PASSES_URL,
+    TIMETABLE_URL,
+} from "@/config/booking";
+import { momenceProductUrl } from "@/config/momence";
 import {
     HERO_VIDEO_DESKTOP,
     HERO_VIDEO_MOBILE,
@@ -114,7 +119,7 @@ export const membershipsFallbackData: MembershipsPageProps = {
                     detail: "Enjoy **unlimited access** to our Cornerstone group timetable, including Mat Pilates, Barre, Yoga, Yin, Power Pilates, Stretch + Release, Meditation and more.\n\n**12-week minimum commitment.**",
                     disclosureLabel: "WHAT'S INCLUDED",
                     ctaLabel: "CHOOSE CORNERSTONE",
-                    ctaHref: BOOKING_URL,
+                    ctaHref: momenceProductUrl("unlimitedCornerstone"),
                     theme: "light",
                 },
                 {
@@ -127,7 +132,7 @@ export const membershipsFallbackData: MembershipsPageProps = {
                     detail: "Enjoy **unlimited Reformer** at Tugun Beach, with classes capped at just six people so there's more space for individual attention, guidance and connection.\n\n**12-week minimum commitment and booking window is 21 days in advance.**",
                     disclosureLabel: "WHAT'S INCLUDED",
                     ctaLabel: "CHOOSE TUGUN BEACH",
-                    ctaHref: BOOKING_URL,
+                    ctaHref: momenceProductUrl("unlimitedTugun"),
                     theme: "light",
                 },
                 {
@@ -140,7 +145,7 @@ export const membershipsFallbackData: MembershipsPageProps = {
                     detail: "Enjoy **5 classes a week at Cornerstone + 2 classes a week at Tugun Beach** - giving you the personalised Reformer experience of our smaller studio alongside the variety of Pilates, Yoga, Barre, Meditation and more at Cornerstone.\n\nMore classes, more variety and more ways to build a movement routine that works for you.\n\n**12-week minimum commitment and booking window is 21 days in advance.**",
                     disclosureLabel: "WHAT'S INCLUDED",
                     ctaLabel: "CHOOSE DUAL",
-                    ctaHref: BOOKING_URL,
+                    ctaHref: momenceProductUrl("dualStudio"),
                     theme: "forest",
                 },
             ],
@@ -174,7 +179,7 @@ export const membershipsFallbackData: MembershipsPageProps = {
                 },
             ],
             ctaLabel: "BOOK A PRIVATE",
-            ctaHref: BOOKING_URL,
+            ctaHref: APPOINTMENTS_URL,
         },
         classPacks: {
             heading: "CLASS PACKS",
@@ -203,7 +208,7 @@ export const membershipsFallbackData: MembershipsPageProps = {
                 },
             ],
             ctaLabel: "CHOOSE A CLASS PACK",
-            ctaHref: BOOKING_URL,
+            ctaHref: PASSES_URL,
         },
         casual: {
             heading: "CASUAL OPTIONS",
@@ -214,7 +219,7 @@ export const membershipsFallbackData: MembershipsPageProps = {
             ],
             body: "Choose your class, book your spot and come move with us.",
             ctaLabel: "BOOK A CLASS",
-            ctaHref: BOOKING_URL,
+            ctaHref: TIMETABLE_URL,
         },
     },
 };

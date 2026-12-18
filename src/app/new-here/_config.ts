@@ -7,7 +7,7 @@
 
 import type { PhotoHeroContent } from "@/components/core/PageHero";
 import type { FaqEntry } from "@/components/admin/_shared/form-primitives";
-import { BOOKING_URL } from "@/config/booking";
+import { momenceProductUrl } from "@/config/momence";
 import {
     HERO_VIDEO_DESKTOP,
     HERO_VIDEO_MOBILE,
@@ -106,7 +106,7 @@ export const newHereFallbackData: NewHerePageProps = {
             videoMobileUrl: HERO_VIDEO_MOBILE,
             imageAlt: "The studio in warm light with the windows onto the trees",
             imageFocus: "center 45%",
-            cta: { label: "START MY 21 DAYS - $99", href: BOOKING_URL },
+            cta: { label: "START MY 21 DAYS - $99", href: momenceProductUrl("immersion21Day") },
         },
         purpose: {
             heading: "What are the 21 days for?",
@@ -197,7 +197,7 @@ export const newHereFallbackData: NewHerePageProps = {
             italicLine: "Then let us take care of the rest.",
             image: tbm("new-here-first-class.jpg"),
             imageAlt: "Two members greeting each other with a hug at the studio door",
-            cta: { label: "START MY 21 DAYS", href: BOOKING_URL },
+            cta: { label: "START MY 21 DAYS", href: momenceProductUrl("immersion21Day") },
         },
         faq: {
             heading: "FAQ",
@@ -223,7 +223,7 @@ export const newHereFallbackData: NewHerePageProps = {
                     answer: "In many cases, yes - but please have a chat with us before you book your first class. Every body, injury and pregnancy is different, so we want to understand where you’re at and make sure we’re recommending the right class and level of support for you. Depending on your circumstances, we may suggest starting with a Private Pilates session or checking in with your healthcare professional first.",
                 },
             ],
-            cta: { label: "START MY 21 DAYS - $99", href: BOOKING_URL },
+            cta: { label: "START MY 21 DAYS - $99", href: momenceProductUrl("immersion21Day") },
         },
     },
 };

@@ -3,7 +3,7 @@
 ************************************************************ */
 
 import type { PhotoHeroContent } from "@/components/core/PageHero";
-import { BOOKING_URL } from "@/config/booking";
+import { TIMETABLE_URL } from "@/config/booking";
 import {
     HERO_VIDEO_DESKTOP,
     HERO_VIDEO_MOBILE,
@@ -69,7 +69,7 @@ export const classesFallbackData: ClassesPageProps = {
         },
         cards: {
             linkLabel: "VIEW TIMES",
-            linkHref: BOOKING_URL,
+            linkHref: TIMETABLE_URL,
             items: [
                 {
                     id: "reformer",
@@ -136,9 +136,9 @@ export const classesFallbackData: ClassesPageProps = {
             imageFocus: "center",
             primaryCta: {
                 label: "VIEW FULL TIMETABLE",
-                href: BOOKING_URL,
+                href: TIMETABLE_URL,
             },
-            secondaryCta: { label: "BOOK A CLASS", href: BOOKING_URL },
+            secondaryCta: { label: "BOOK A CLASS", href: TIMETABLE_URL },
         },
     },
 };

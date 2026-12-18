@@ -1,6 +1,6 @@
 import type { MemberStory } from "@/components/Home/WhyPeopleStay";
 import type { LifeTile } from "@/components/Home/LifeAtTbm";
-import { BOOKING_URL } from "@/config/booking";
+import { momenceProductUrl } from "@/config/momence";
 import {
     HERO_VIDEO_DESKTOP,
     HERO_VIDEO_MOBILE,
@@ -166,7 +166,7 @@ export const homePageFallbackData: HomePageProps = {
             body: "Two beautiful Tugun studios with exceptional teachers, personalised movement and a community that genuinely knows your name.",
             primaryCta: {
                 label: "START WITH 21 DAYS FOR $99",
-                href: BOOKING_URL,
+                href: momenceProductUrl("immersion21Day"),
             },
             secondaryCta: { label: "EXPLORE BOTH STUDIOS", href: "/studios" },
             videoDesktopUrl: HERO_VIDEO_DESKTOP,
@@ -253,7 +253,7 @@ export const homePageFallbackData: HomePageProps = {
                 { week: "WEEK 3 -", title: "Build Your Routine", body: "Turn what feels good into something you can keep doing." },
                 { week: "THEN -", title: "Choose What’s Next", body: "Find the membership that fits the way you want to move.", italic: true },
             ],
-            cta: { label: "START YOUR 21 DAYS", href: BOOKING_URL },
+            cta: { label: "START YOUR 21 DAYS", href: momenceProductUrl("immersion21Day") },
         },
         whyPeopleStay: {
             heading: "Why people stay.",
@@ -336,7 +336,7 @@ export const homePageFallbackData: HomePageProps = {
             headingLead: "Come and see ",
             headingItalic: "how it feels.",
             body: "21 days + 2 studios and unlimited classes = $99.",
-            cta: { label: "START YOUR 21 DAYS", href: BOOKING_URL },
+            cta: { label: "START YOUR 21 DAYS", href: momenceProductUrl("immersion21Day") },
             backgroundImage: tbm("home-final-cta.jpg"),
             backgroundImageAlt: "A class lying back on their mats at the end of a session",
             imageFocus: "center",
