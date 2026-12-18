@@ -14,9 +14,15 @@
    Before hydration, and for anyone without JavaScript, this is
    the photograph. That is also the poster, so the swap is to the
    same frame the visitor is already looking at.
+
+   The film plays on its own, so whoever is looking at it needs a
+   way to stop it. The button lives in the hero beside the copy,
+   which is why `paused` arrives as a prop rather than being state
+   in here, and why this reports its position back out through
+   `onProgress`.
 ************************************************************ */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
 const MOBILE = "(max-width: 900px)";
@@ -27,15 +33,20 @@ export default function HeroBackdrop({
     poster,
     alt,
     style,
+    paused = false,
+    onProgress,
 }: {
     desktopVideo?: string;
     mobileVideo?: string;
     poster: string;
     alt: string;
     style: CSSProperties;
+    paused?: boolean;
+    onProgress?: (fraction: number) => void;
 }) {
     // null until we know, so the server and the first client paint agree.
     const [isMobile, setIsMobile] = useState<boolean | null>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
 
     useEffect(() => {
         const mq = window.matchMedia(MOBILE);
@@ -44,6 +55,20 @@ export default function HeroBackdrop({
         mq.addEventListener("change", read);
         return () => mq.removeEventListener("change", read);
     }, []);
+
+    /* The button is the source of truth, not the element. Chrome
+       rejects play() if it lands while the tab is hidden or the
+       element is mid-load, and an unhandled rejection in here would
+       surface as a console error on a page that is otherwise fine. */
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video) return;
+        if (paused) {
+            video.pause();
+        } else {
+            void video.play().catch(() => {});
+        }
+    }, [paused]);
 
     const src =
         isMobile === null
@@ -60,6 +85,7 @@ export default function HeroBackdrop({
     return (
         <video
             key={src}
+            ref={videoRef}
             src={src}
             poster={poster}
             autoPlay
@@ -68,6 +94,17 @@ export default function HeroBackdrop({
             playsInline
             aria-label={alt}
             style={style}
+            onTimeUpdate={
+                onProgress
+                    ? (e) => {
+                          const v = e.currentTarget;
+                          /* duration is NaN until metadata lands. */
+                          if (v.duration > 0) {
+                              onProgress(v.currentTime / v.duration);
+                          }
+                      }
+                    : undefined
+            }
         />
     );
 }
