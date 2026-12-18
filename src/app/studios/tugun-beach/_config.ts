@@ -4,7 +4,7 @@
 
 import type { PhotoHeroContent } from "@/components/core/PageHero";
 import type { FaqEntry } from "@/components/admin/_shared/form-primitives";
-import { BOOKING_URL } from "@/config/booking";
+import { timetableForClass } from "@/config/booking";
 import {
     HERO_VIDEO_DESKTOP,
     HERO_VIDEO_MOBILE,
@@ -44,6 +44,18 @@ export type TugunBeachContent = {
     teachers: {
         heading: string;
         tiles: Tile[];
+    };
+    /* Cornerstone has carried a location card for a while and this
+       page had none, so the studio you reach from the Studios page
+       told you how to find one building and not the other. Same
+       shape as Cornerstone's, so the two pages read alike. */
+    location: {
+        heading: string;
+        address: string;
+        mapLabel: string;
+        image: string;
+        imageAlt: string;
+        cta: Cta;
     };
     faq: {
         heading: string;
@@ -107,7 +119,7 @@ export const tugunBeachFallbackData: TugunBeachPageProps = {
             bestForLabel: "Best for:",
             bestFor:
                 "All ages and fitness levels, including pregnancy and postpartum, those returning from injury, or anyone looking for a strong, effective workout that builds core strength and stability.",
-            cta: { label: "VIEW REFORMER TIMES", href: BOOKING_URL },
+            cta: { label: "VIEW REFORMER TIMES", href: timetableForClass("reformer") },
             image: tbm("classes-reformer.jpg"),
             imageAlt:
                 "A teacher watching a client work through footwork on the Reformer",
@@ -143,6 +155,18 @@ export const tugunBeachFallbackData: TugunBeachPageProps = {
                     imageAlt: "Portrait of Kassie Redmond",
                 },
             ],
+        },
+        location: {
+            heading: "Finding us",
+            address: "3/5 Toolona Street, Tugun QLD 4224",
+            mapLabel: "The way in to the Tugun Beach studio",
+            image: tbm("studios-tugun.jpg"),
+            imageAlt: "The Body Method shopfront at Tugun Beach",
+            cta: {
+                label: "GET DIRECTIONS",
+                /* Same pin as the Contact page's. */
+                href: "https://maps.app.goo.gl/XCPQRxX47xJREu1P8",
+            },
         },
         faq: {
             heading: "TUGUN BEACH FAQ",
@@ -193,7 +217,7 @@ export const tugunBeachFallbackData: TugunBeachPageProps = {
             primaryCta: { label: "START WITH 21 DAYS", href: "/new-here" },
             secondaryCta: {
                 label: "BOOK A REFORMER CLASS",
-                href: BOOKING_URL,
+                href: timetableForClass("reformer"),
             },
         },
     },

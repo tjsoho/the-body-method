@@ -235,7 +235,7 @@ function normalise(raw: RawPass): Pass | null {
         perClass,
         meta,
         validity,
-        href: momenceMembershipUrl(raw.id, raw.name),
+        href: momenceMembershipUrl(raw.id),
     };
 }
 

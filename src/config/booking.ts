@@ -6,11 +6,12 @@
    schedule, appointment booking and every membership and class
    pack.
 
-   The header BOOK button no longer comes here. It goes to
-   /timetable, which carries the same schedule and the same passes
-   in our own design and hands off to Momence at the checkout. The
-   other "book", "start your 21 days" and "see pricing" buttons
-   across the site still point here.
+   Almost nothing points here now. The buttons across the site go
+   to /timetable, to the pass list on it, to the appointment
+   booker, or straight to the checkout for the product the button
+   names. What is left here is member login, on this page and in
+   the footer: accounts live in Momence and there is no member
+   area on this site.
 
    An earlier note in this file said there was no deeper link into
    Momence than this page, because its tabs looked like JavaScript
@@ -27,3 +28,26 @@
 ************************************************************ */
 
 export const BOOKING_URL = "https://momence.com/u/the-body-method-QJrwuU";
+
+/* ************************************************************
+   Where our own pages take people.
+
+   These are the destinations the buttons across the site point
+   at now. /timetable carries the schedule, every pass with its
+   price, and the appointment booker, all read from Momence, and
+   hands off to Momence's checkout at the last step.
+************************************************************ */
+
+/** The schedule, with the passes above it. */
+export const TIMETABLE_URL = "/timetable";
+
+/** Straight to the pass and membership list on that page. */
+export const PASSES_URL = "/timetable#passes";
+
+/** The appointment booker, for privates and duets. */
+export const APPOINTMENTS_URL = "/timetable?book=appointments";
+
+/** The schedule, filtered to one kind of class. */
+export function timetableForClass(classTypeId: string): string {
+    return `/timetable?class=${encodeURIComponent(classTypeId)}`;
+}

@@ -7,13 +7,17 @@
    any photo in the final set. Content comes from `content.hero` (CMS)
    with fallbacks from _config.ts.
 
-   Progress bar and pause button on the right are placeholders for the
-   future video controls — kept here so the design is faithful and so
-   the slot exists to wire the real controls into later.
+   The bar and button on the right control the film. They used to be
+   drawn and wired to nothing, which read to the studio as three lines
+   and a pause sign that did not do anything. They now do: the button
+   stops and starts the film, the bar tracks where the loop is up to,
+   and the whole block is left out when the hero is a photograph,
+   because there is nothing to pause.
 ************************************************************ */
 
 "use client";
 
+import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { externalLinkProps } from "@/utils/links";
@@ -27,6 +31,17 @@ export default function Hero({ content }: { content: HeroContent }) {
     const desktopVideo = content.videoDesktopUrl?.trim() || "";
     const mobileVideo = content.videoMobileUrl?.trim() || "";
     const hasVideo = Boolean(desktopVideo || mobileVideo);
+
+    const [paused, setPaused] = useState(false);
+    const [progress, setProgress] = useState(0);
+
+    /* Anyone who has asked their system to cut down on motion gets the
+       film held on its first frame rather than looping at them. The
+       button is right there to start it. */
+    useEffect(() => {
+        const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (mq.matches) setPaused(true);
+    }, []);
 
     const backdropStyle: CSSProperties = {
         position: "absolute",
@@ -68,6 +83,8 @@ export default function Hero({ content }: { content: HeroContent }) {
                     poster={content.fallbackImage}
                     alt={content.fallbackImageAlt}
                     style={backdropStyle}
+                    paused={paused}
+                    onProgress={setProgress}
                 />
             ) : (
                 <motion.img
@@ -198,73 +215,91 @@ export default function Hero({ content }: { content: HeroContent }) {
                     </motion.div>
                 </div>
 
-                {/* Video progress + pause slot (right column, hidden on mobile). */}
-                <div
-                    className="tbm-hide-sm"
-                    style={{
-                        gridColumn: "10 / 13",
-                        /* Stays on the floor of the hero even though the
-                           copy beside it is centred. */
-                        alignSelf: "end",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 16,
-                        height: 48,
-                    }}
-                >
-                    <div style={{ display: "flex", gap: 6, flex: 1 }}>
-                        <div
-                            style={{
-                                flex: 1,
-                                height: 2,
-                                background: "#f4f2ed",
-                            }}
-                        />
-                        <div
-                            style={{
-                                flex: 1,
-                                height: 2,
-                                background: "rgba(244,242,237,.3)",
-                            }}
-                        />
-                        <div
-                            style={{
-                                flex: 1,
-                                height: 2,
-                                background: "rgba(244,242,237,.3)",
-                            }}
-                        />
-                    </div>
-                    <button
-                        type="button"
-                        aria-label="Pause film"
+                {/* The film's own controls. No film, no controls. */}
+                {hasVideo ? (
+                    <div
+                        className="tbm-hide-sm"
                         style={{
-                            width: 44,
-                            height: 44,
-                            borderRadius: "50%",
-                            border: "1px solid rgba(244,242,237,.6)",
-                            background: "transparent",
-                            color: "#f4f2ed",
+                            gridColumn: "10 / 13",
+                            /* Stays on the floor of the hero even though the
+                               copy beside it is centred. */
+                            alignSelf: "end",
                             display: "flex",
                             alignItems: "center",
-                            justifyContent: "center",
-                            cursor: "pointer",
+                            gap: 16,
+                            height: 48,
                         }}
                     >
-                        <svg
-                            width="12"
-                            height="14"
-                            viewBox="0 0 12 14"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            aria-hidden="true"
+                        {/* One bar, filling as the loop runs. It was three
+                            fixed segments, which promised three films. */}
+                        <div
+                            style={{
+                                flex: 1,
+                                height: 2,
+                                background: "rgba(244,242,237,.3)",
+                            }}
+                            role="progressbar"
+                            aria-label="Film position"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={Math.round(progress * 100)}
                         >
-                            <line x1="3" y1="1" x2="3" y2="13" />
-                            <line x1="9" y1="1" x2="9" y2="13" />
-                        </svg>
-                    </button>
-                </div>
+                            <div
+                                style={{
+                                    width: `${Math.min(100, progress * 100)}%`,
+                                    height: "100%",
+                                    background: "#f4f2ed",
+                                    /* No transition: timeupdate already
+                                       fires about four times a second, and
+                                       easing on top of that reads as lag. */
+                                }}
+                            />
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setPaused((was) => !was)}
+                            aria-label={paused ? "Play film" : "Pause film"}
+                            style={{
+                                width: 44,
+                                height: 44,
+                                borderRadius: "50%",
+                                border: "1px solid rgba(244,242,237,.6)",
+                                background: "transparent",
+                                color: "#f4f2ed",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                cursor: "pointer",
+                                flex: "0 0 auto",
+                            }}
+                        >
+                            {paused ? (
+                                <svg
+                                    width="12"
+                                    height="14"
+                                    viewBox="0 0 12 14"
+                                    fill="currentColor"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M2 1 L11 7 L2 13 Z" />
+                                </svg>
+                            ) : (
+                                <svg
+                                    width="12"
+                                    height="14"
+                                    viewBox="0 0 12 14"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.6"
+                                    aria-hidden="true"
+                                >
+                                    <line x1="3" y1="1" x2="3" y2="13" />
+                                    <line x1="9" y1="1" x2="9" y2="13" />
+                                </svg>
+                            )}
+                        </button>
+                    </div>
+                ) : null}
             </div>
         </section>
     );

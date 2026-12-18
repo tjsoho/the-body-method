@@ -46,6 +46,7 @@ export default async function TugunBeachPage() {
         reformer,
         privateBand,
         teachers,
+        location,
         faq,
         closing,
     } = page.content;
@@ -408,6 +409,68 @@ export default async function TugunBeachPage() {
                             </StaggerItem>
                         ))}
                     </Stagger>
+                </div>
+            </section>
+
+            {/* ============ FINDING US ============ */}
+            {/* The photo, the address and a directions button. Cornerstone
+                has carried this for a while and this page had none, so one
+                studio told you how to get there and the other did not. */}
+            <section style={{ paddingTop: 0, paddingBottom: 75 }}>
+                <div
+                    className="tbm-wrap tbm-g12"
+                    style={{ rowGap: 24, alignItems: "start" }}
+                >
+                    <Reveal amount={0.2} className="tbm-c-l">
+                        <div style={{ position: "relative" }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={location.image}
+                                alt={location.imageAlt}
+                                style={{
+                                    width: "100%",
+                                    aspectRatio: "3 / 2",
+                                    objectFit: "cover",
+                                    objectPosition: "center",
+                                }}
+                            />
+                        </div>
+                    </Reveal>
+
+                    <Reveal
+                        amount={0.2}
+                        delay={0.05}
+                        className="tbm-c-r"
+                        style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 16,
+                            alignItems: "flex-start",
+                        }}
+                    >
+                        <h2 className="tbm-lbl">{location.heading}</h2>
+                        <p
+                            style={{
+                                margin: 0,
+                                fontSize: 20,
+                                lineHeight: 1.45,
+                                fontWeight: 500,
+                            }}
+                        >
+                            {location.address}
+                        </p>
+                        <a
+                            className="tbm-btn"
+                            href={location.cta.href}
+                            {...externalLinkProps(location.cta.href)}
+                            style={{
+                                color: "var(--tbm-ink)",
+                                border: "1px solid var(--tbm-ink)",
+                            }}
+                        >
+                            {location.cta.label}
+                        </a>
+                    </Reveal>
                 </div>
             </section>
 

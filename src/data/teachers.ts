@@ -13,7 +13,7 @@
    that teacher's own words in `fields` below.
 ************************************************************ */
 
-import { BOOKING_URL } from "@/config/booking";
+import { TIMETABLE_URL } from "@/config/booking";
 
 
 /* ************************************************************
@@ -62,7 +62,7 @@ export const teachers: Teacher[] = [
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.",
         image: "/images/tbm/teacher-mel-kitchen.jpg",
         imageAlt: "Portrait of Mel Kitchen",
-        cta: { href: BOOKING_URL, label: "FIND A CLASS WITH MEL" },
+        cta: { href: TIMETABLE_URL, label: "FIND A CLASS WITH MEL" },
         fields: [
             {
                 label: "Discipline / qualifications",

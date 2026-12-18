@@ -4,7 +4,7 @@
 
 import type { PhotoHeroContent } from "@/components/core/PageHero";
 import type { FaqEntry } from "@/components/admin/_shared/form-primitives";
-import { BOOKING_URL } from "@/config/booking";
+import { TIMETABLE_URL } from "@/config/booking";
 import {
     HERO_VIDEO_DESKTOP,
     HERO_VIDEO_MOBILE,
@@ -63,6 +63,13 @@ export type CornerstoneContent = {
         location: {
             address: string;
             mapLabel: string;
+            /* The panel beside the address. It was a flat dark block
+               standing in for a map embed that never arrived, which
+               read as a hole in the page. A photograph of the way in
+               is more use to someone trying to find the door than a
+               map they have already got on their phone. */
+            image: string;
+            imageAlt: string;
             cta: Cta;
         };
         cta: Cta;
@@ -176,7 +183,7 @@ export const cornerstoneFallbackData: CornerstonePageProps = {
                 body: "Classes run throughout the week. Check the live timetable and book your spot before you arrive.",
                 cta: {
                     label: "VIEW CORNERSTONE TIMETABLE",
-                    href: BOOKING_URL,
+                    href: TIMETABLE_URL,
                 },
                 image: tbm("cornerstone-timetable.jpg"),
                 imageAlt: "Members resting on their mats at the end of a class",
@@ -184,7 +191,10 @@ export const cornerstoneFallbackData: CornerstonePageProps = {
             location: {
                 address:
                     "Upstairs, Level 1, Cornerstone Stores, Shop 8, 570 Gold Coast Highway, Tugun QLD 4224",
-                mapLabel: "Map of Cornerstone studio location",
+                mapLabel: "The way in to the Cornerstone studio",
+                image: tbm("studios-cornerstone.jpg"),
+                imageAlt:
+                    "The stairs up to the Cornerstone studio, off the courtyard at Cornerstone Stores",
                 cta: {
                     label: "GET DIRECTIONS",
                     href: "https://maps.app.goo.gl/QuJycWP9bWruvas76",

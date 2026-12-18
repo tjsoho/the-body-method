@@ -50,21 +50,17 @@ export function momenceSessionUrl(sessionId: number): string {
 /**
  * Checkout for one pass or membership.
  *
- * Momence ignores the slug and routes on the id alone, so this
- * could be any word at all. It gets a real one anyway: the slug
- * is what shows in the address bar, and "x" in a link someone is
- * about to put a card into does not inspire much confidence.
+ * Momence publishes a short form, /m/<id>, that redirects to the
+ * full address with the product's real name in it. That beats
+ * building the slug here: this used to kebab-case the name we had
+ * read, which put our spelling of the product in the address bar
+ * instead of theirs. The redirect costs one hop on a click that is
+ * about to load a checkout anyway.
  */
-export function momenceMembershipUrl(membershipId: number, name: string): string {
-    const slug =
-        name
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/^-+|-+$/g, "") || "pass";
-    return `${MOMENCE_SITE}/The-Body-Method/membership/${slug}/${membershipId}`;
+export function momenceMembershipUrl(membershipId: number): string {
+    return `${MOMENCE_SITE}/m/${membershipId}`;
 }
 
-/** Momence's own appointments booker. Designed to be embedded. */
 export const MOMENCE_APPOINTMENTS_URL = `${MOMENCE_SITE}/appointments/${MOMENCE_HOST_ID}`;
 
 /** Momence's gift card shop. Designed to be embedded. */
@@ -86,3 +82,30 @@ export const MOMENCE_FILTERS_TTL_SECONDS = 3600;
  * request per product, so the pass list is held for an hour.
  */
 export const MOMENCE_PASSES_TTL_SECONDS = 3600;
+
+/* ************************************************************
+   The handful of products the site links to by name.
+
+   Most buttons want the timetable, where every pass is listed
+   and priced from Momence. These four are the ones the copy
+   names outright ("start my 21 days", "choose dual"), so sending
+   someone to a list to find the thing the button just promised
+   them is a step they should not have to take.
+
+   Ids come from the studio's Momence account and were checked
+   against the live checkout. If one is retired in Momence the
+   link 404s, which is why nothing else is hard-coded this way.
+************************************************************ */
+export const MOMENCE_PRODUCTS = {
+    immersion21Day: { id: 942216, name: "Find Your Flow: TBM 21 Day Immersion" },
+    unlimitedCornerstone: { id: 940616, name: "Unlimited Mat Classes - Cornerstone" },
+    unlimitedTugun: { id: 942187, name: "Unlimited Reformer Classes - Tugun Beach" },
+    dualStudio: { id: 942189, name: "Dual Studio Limited Membership" },
+} as const;
+
+/** Checkout for one of the named products above. */
+export function momenceProductUrl(
+    key: keyof typeof MOMENCE_PRODUCTS,
+): string {
+    return momenceMembershipUrl(MOMENCE_PRODUCTS[key].id);
+}

@@ -8,7 +8,7 @@
 ************************************************************ */
 
 import type { PhotoHeroContent } from "@/components/core/PageHero";
-import { BOOKING_URL } from "@/config/booking";
+import { TIMETABLE_URL } from "@/config/booking";
 import {
     HERO_VIDEO_DESKTOP,
     HERO_VIDEO_MOBILE,
@@ -158,7 +158,7 @@ export const contactFallbackData: ContactPageProps = {
                         label: "Opening + bookings",
                         body: "Classes run throughout the week. Check the live timetable and book your spot before you arrive. If it’s your first visit, come 10 minutes early so you have plenty of time to settle in before class.",
                         ctaLabel: "VIEW CORNERSTONE TIMETABLE",
-                        ctaHref: BOOKING_URL,
+                        ctaHref: TIMETABLE_URL,
                         ctaTheme: "solid",
                     },
                     {

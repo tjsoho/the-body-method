@@ -460,8 +460,24 @@ export default function CornerstoneInputs({
 
                     <FieldGroup
                         title="Location card"
-                        description="The map is still a placeholder panel until a real embed is added."
+                        description="The photo, the address and the directions button at the bottom of the page."
                     >
+                        <PhotoFields
+                            label="Location photo"
+                            image={grid.location.image}
+                            imageAlt={grid.location.imageAlt}
+                            usage="Sits beside the address at the bottom of the page. A shot of the entrance helps people find the door."
+                            onImageChange={(image) =>
+                                setGrid({
+                                    location: { ...grid.location, image },
+                                })
+                            }
+                            onAltChange={(imageAlt) =>
+                                setGrid({
+                                    location: { ...grid.location, imageAlt },
+                                })
+                            }
+                        />
                         <TextAreaInput
                             label="Address"
                             value={grid.location.address}
@@ -473,7 +489,7 @@ export default function CornerstoneInputs({
                             rows={2}
                         />
                         <TextInput
-                            label="Map description for screen readers"
+                            label="Description used if the photo is removed"
                             value={grid.location.mapLabel}
                             onChange={(mapLabel) =>
                                 setGrid({
