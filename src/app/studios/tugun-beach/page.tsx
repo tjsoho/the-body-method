@@ -383,7 +383,13 @@ export default async function TugunBeachPage() {
                         style={{ rowGap: 48 }}
                         stagger={0.1}
                     >
-                        {teachers.tiles.map((tile) => (
+                        {/* A tile with no photo yet is left out. Adding
+                            a tile in the admin creates one with an empty
+                            path, and saving before picking the photo put
+                            a blank image on the page. */}
+                        {teachers.tiles
+                            .filter((tile) => tile.image)
+                            .map((tile) => (
                             <StaggerItem
                                 key={tile.id}
                                 className="tbm-c-t"
