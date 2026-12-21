@@ -11,7 +11,7 @@
 
 import type { Metadata } from "next";
 import Reveal from "@/components/motion/Reveal";
-import RichText from "@/components/core/RichText";
+import OwnerBio from "@/components/OurPeople/OwnerBio";
 import { PhotoHero } from "@/components/core/PageHero";
 import TeacherCarousel from "@/components/carousel/TeacherCarousel";
 import getPage from "@/server-actions/page";
@@ -70,6 +70,8 @@ export default async function OurPeoplePage() {
                         <Reveal amount={0.2}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
+                                loading="lazy"
+                                decoding="async"
                                 src={owner.image}
                                 alt={owner.imageAlt}
                                 style={{
@@ -103,26 +105,7 @@ export default async function OurPeoplePage() {
                             </h2>
                         </Reveal>
                         <Reveal delay={0.08} amount={0.2}>
-                            <div
-                                style={{
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    gap: 18,
-                                }}
-                            >
-                                {owner.body.map((para, i) => (
-                                    <RichText
-                                        key={i}
-                                        className="tbm-rich"
-                                        value={para}
-                                        style={{
-                                            fontSize: 18,
-                                            lineHeight: 1.7,
-                                            color: "var(--tbm-text-body)",
-                                        }}
-                                    />
-                                ))}
-                            </div>
+                            <OwnerBio paragraphs={owner.body} />
                         </Reveal>
                     </div>
                 </div>

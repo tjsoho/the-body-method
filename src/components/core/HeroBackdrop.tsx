@@ -75,8 +75,16 @@ export default function HeroBackdrop({
               (desktopVideo || mobileVideo || "").trim();
 
     if (!src) {
-        // eslint-disable-next-line @next/next/no-img-element
-        return <img src={poster} alt={alt} style={style} />;
+        return (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+                src={poster}
+                alt={alt}
+                style={style}
+                fetchPriority="high"
+                decoding="async"
+            />
+        );
     }
 
     return (

@@ -65,6 +65,8 @@ export default async function CornerstonePage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={intro.image}
                             alt={intro.imageAlt}
                             style={{
@@ -218,6 +220,8 @@ export default async function CornerstonePage() {
                             >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
+                                    loading="lazy"
+                                    decoding="async"
                                     src={card.image}
                                     alt={card.imageAlt}
                                     style={{
@@ -265,6 +269,8 @@ export default async function CornerstonePage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={community.image}
                             alt={community.imageAlt}
                             style={{
@@ -352,6 +358,8 @@ export default async function CornerstonePage() {
                         <div style={{ position: "relative" }}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
+                                loading="lazy"
+                                decoding="async"
                                 src={grid.teacher.image}
                                 alt={grid.teacher.imageAlt}
                                 style={{
@@ -419,6 +427,8 @@ export default async function CornerstonePage() {
                         <div style={{ position: "relative" }}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
+                                loading="lazy"
+                                decoding="async"
                                 src={grid.story.image}
                                 alt={grid.story.imageAlt}
                                 style={{
@@ -475,6 +485,8 @@ export default async function CornerstonePage() {
                         <div style={{ position: "relative" }}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
+                                loading="lazy"
+                                decoding="async"
                                 src={grid.timetable.image}
                                 alt={grid.timetable.imageAlt}
                                 style={{
@@ -526,6 +538,8 @@ export default async function CornerstonePage() {
                         {grid.location.image ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
+                                loading="lazy"
+                                decoding="async"
                                 src={grid.location.image}
                                 alt={grid.location.imageAlt}
                                 style={{

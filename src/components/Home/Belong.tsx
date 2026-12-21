@@ -84,6 +84,8 @@ export default function Belong({ content }: { content: BelongContent }) {
                 <Reveal delay={0.05} amount={0.2} className="tbm-c-r" style={{ position: "relative" }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
+                        loading="lazy"
+                        decoding="async"
                         src={content.image}
                         alt={content.imageAlt}
                         style={{

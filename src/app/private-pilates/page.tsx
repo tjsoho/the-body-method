@@ -213,6 +213,8 @@ export default async function PrivatePilatesPage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={firstSession.image}
                             alt={firstSession.imageAlt}
                             style={{
@@ -302,6 +304,8 @@ export default async function PrivatePilatesPage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={progression.image}
                             alt={progression.imageAlt}
                             style={{

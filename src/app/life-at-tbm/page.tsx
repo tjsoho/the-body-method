@@ -113,6 +113,8 @@ function EventTile({ card, side }: { card: EventCard; side: "l" | "r" }) {
             <div style={{ position: "relative" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                    loading="lazy"
+                    decoding="async"
                     src={card.image}
                     alt={card.imageAlt}
                     style={{
@@ -411,6 +413,8 @@ export default async function LifeAtTbmPage() {
                                         whatever its own palette is. */}
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
+                                        loading="lazy"
+                                        decoding="async"
                                         src={partner.logo}
                                         alt={`${partner.name} logo`}
                                         style={{

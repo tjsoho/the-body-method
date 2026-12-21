@@ -87,6 +87,8 @@ export default async function AboutPage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={strength.image}
                             alt={strength.imageAlt}
                             style={{
@@ -112,6 +114,8 @@ export default async function AboutPage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={care.image}
                             alt={care.imageAlt}
                             style={{

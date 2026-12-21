@@ -81,6 +81,8 @@ export default async function ClassesPage() {
                             >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
+                                    loading="lazy"
+                                    decoding="async"
                                     src={card.image}
                                     alt={card.imageAlt}
                                     style={{
@@ -151,6 +153,8 @@ export default async function ClassesPage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={ctaCard.image}
                             alt={ctaCard.imageAlt}
                             style={{

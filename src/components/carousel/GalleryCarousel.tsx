@@ -73,6 +73,8 @@ export default function GalleryCarousel({ tiles }: Props) {
                         >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
+                                loading="lazy"
+                                decoding="async"
                                 src={tile.image}
                                 alt={tile.imageAlt}
                                 style={{

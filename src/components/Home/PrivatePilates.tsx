@@ -87,6 +87,8 @@ export default function PrivatePilates({ content }: { content: PrivatePilatesCon
                 >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
+                        loading="lazy"
+                        decoding="async"
                         src={content.image}
                         alt={content.imageAlt}
                         style={{

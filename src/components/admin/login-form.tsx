@@ -63,6 +63,8 @@ export default function LoginForm() {
             <div className="tbm-login-art">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                    loading="lazy"
+                    decoding="async"
                     src="/images/tbm-placeholders/hero-studios.jpg"
                     alt=""
                     aria-hidden="true"

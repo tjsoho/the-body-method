@@ -84,6 +84,8 @@ export default function Hero({ content }: { content: HeroContent }) {
                 />
             ) : (
                 <motion.img
+                    fetchPriority="high"
+                    decoding="async"
                     src={content.fallbackImage}
                     alt={content.fallbackImageAlt}
                     initial={{ scale: 1.02 }}

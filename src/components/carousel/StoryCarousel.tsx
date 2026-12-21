@@ -99,6 +99,8 @@ export default function StoryCarousel({
                             <div className="tbm-media-zoom">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
+                                    loading="lazy"
+                                    decoding="async"
                                     src={story.image}
                                     alt={story.imageAlt}
                                     style={{

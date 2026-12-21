@@ -58,6 +58,8 @@ function StudioCard({ studio }: { studio: StudioSummary }) {
             <div className="tbm-media-zoom">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                    loading="lazy"
+                    decoding="async"
                     src={studio.image}
                     alt={studio.imageAlt}
                     style={{
