@@ -12,6 +12,7 @@ import LifeAtTbm from "@/components/Home/LifeAtTbm";
 import FinalCta from "@/components/Home/FinalCta";
 import {
     TEACHERS_SLUG,
+    hasPhoto,
     teachersPageFallbackData,
     type TeachersContent,
 } from "@/data/teachers";
@@ -39,16 +40,16 @@ export default async function Home() {
     const content = homePage.content;
     // Only the card fields cross into the strip, so the bios stay out
     // of this page's payload.
-    const teachers = teachersPage.content.teachers.map(
-        ({ slug, name, role, teaser, image, imageAlt }) => ({
+    const teachers = teachersPage.content.teachers
+        .filter(hasPhoto)
+        .map(({ slug, name, role, teaser, image, imageAlt }) => ({
             slug,
             name,
             role,
             teaser,
             image,
             imageAlt,
-        }),
-    );
+        }));
 
     return (
         <>

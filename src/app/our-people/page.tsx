@@ -11,13 +11,14 @@
 
 import type { Metadata } from "next";
 import Reveal from "@/components/motion/Reveal";
-import RichText from "@/components/core/RichText";
+import OwnerBio from "@/components/OurPeople/OwnerBio";
 import { PhotoHero } from "@/components/core/PageHero";
 import TeacherCarousel from "@/components/carousel/TeacherCarousel";
 import getPage from "@/server-actions/page";
 import { buildPageMetadata } from "@/utils/seo";
 import {
     TEACHERS_SLUG,
+    hasPhoto,
     teachersPageFallbackData,
     type TeachersContent,
 } from "@/data/teachers";
@@ -43,7 +44,7 @@ export default async function OurPeoplePage() {
         ),
     ]);
     const { hero, owner, roster } = page.content;
-    const teachers = teachersPage.content.teachers;
+    const teachers = teachersPage.content.teachers.filter(hasPhoto);
 
     return (
         <div
@@ -61,22 +62,27 @@ export default async function OurPeoplePage() {
                     className="tbm-wrap tbm-g12"
                     style={{ rowGap: 48, alignItems: "start" }}
                 >
-                    <Reveal
-                        amount={0.2}
-                        className="tbm-c-l5"
-                        style={{ position: "relative" }}
-                    >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                            src={owner.image}
-                            alt={owner.imageAlt}
-                            style={{
-                                width: "100%",
-                                aspectRatio: "4 / 5",
-                                objectFit: "cover",
-                            }}
-                        />
-                    </Reveal>
+                    {/* Sticky sits on this plain div, not on the Reveal:
+                        framer-motion puts a transform on what it animates,
+                        and a transformed ancestor stops a sticky child
+                        sticking. */}
+                    <div className="tbm-c-l5 tbm-sticky-media">
+                        <Reveal amount={0.2}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                loading="lazy"
+                                decoding="async"
+                                src={owner.image}
+                                alt={owner.imageAlt}
+                                style={{
+                                    width: "100%",
+                                    aspectRatio: "4 / 5",
+                                    objectFit: "cover",
+                                    display: "block",
+                                }}
+                            />
+                        </Reveal>
+                    </div>
                     <div
                         className="tbm-c-r"
                         style={{
@@ -99,26 +105,7 @@ export default async function OurPeoplePage() {
                             </h2>
                         </Reveal>
                         <Reveal delay={0.08} amount={0.2}>
-                            <div
-                                style={{
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    gap: 18,
-                                }}
-                            >
-                                {owner.body.map((para, i) => (
-                                    <RichText
-                                        key={i}
-                                        className="tbm-rich"
-                                        value={para}
-                                        style={{
-                                            fontSize: 18,
-                                            lineHeight: 1.7,
-                                            color: "var(--tbm-text-body)",
-                                        }}
-                                    />
-                                ))}
-                            </div>
+                            <OwnerBio paragraphs={owner.body} />
                         </Reveal>
                     </div>
                 </div>

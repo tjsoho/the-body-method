@@ -116,6 +116,8 @@ export default async function TugunBeachPage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={sixPeople.image}
                             alt={sixPeople.imageAlt}
                             style={{
@@ -263,6 +265,8 @@ export default async function TugunBeachPage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={reformer.image}
                             alt={reformer.imageAlt}
                             style={{
@@ -298,6 +302,8 @@ export default async function TugunBeachPage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={privateBand.image}
                             alt={privateBand.imageAlt}
                             style={{
@@ -402,6 +408,8 @@ export default async function TugunBeachPage() {
                                 <div style={{ position: "relative" }}>
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
+                                        loading="lazy"
+                                        decoding="async"
                                         src={tile.image}
                                         alt={tile.imageAlt}
                                         style={{
@@ -431,6 +439,8 @@ export default async function TugunBeachPage() {
                         <div style={{ position: "relative" }}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
+                                loading="lazy"
+                                decoding="async"
                                 src={location.image}
                                 alt={location.imageAlt}
                                 style={{

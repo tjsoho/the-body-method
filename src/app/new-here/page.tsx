@@ -149,6 +149,8 @@ export default async function NewHerePage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={purpose.image}
                             alt={purpose.imageAlt}
                             style={{
@@ -181,6 +183,8 @@ export default async function NewHerePage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={ready.image}
                             alt={ready.imageAlt}
                             style={{
@@ -321,6 +325,8 @@ export default async function NewHerePage() {
                             >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
+                                    loading="lazy"
+                                    decoding="async"
                                     src={studio.image}
                                     alt={studio.imageAlt}
                                     style={{
@@ -397,6 +403,8 @@ export default async function NewHerePage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={weeks.bandImage}
                             alt={weeks.bandImageAlt}
                             style={{
@@ -552,6 +560,8 @@ export default async function NewHerePage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={firstClass.image}
                             alt={firstClass.imageAlt}
                             style={{

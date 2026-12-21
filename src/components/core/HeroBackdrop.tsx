@@ -15,11 +15,10 @@
    the photograph. That is also the poster, so the swap is to the
    same frame the visitor is already looking at.
 
-   The film plays on its own, so whoever is looking at it needs a
-   way to stop it. The button lives in the hero beside the copy,
-   which is why `paused` arrives as a prop rather than being state
-   in here, and why this reports its position back out through
-   `onProgress`.
+   The film plays on its own and has no visible control. It stops
+   only for someone who has asked their system to cut down on
+   motion, which the hero reads, so `paused` arrives as a prop
+   rather than being state in here.
 ************************************************************ */
 
 import { useEffect, useRef, useState } from "react";
@@ -34,7 +33,6 @@ export default function HeroBackdrop({
     alt,
     style,
     paused = false,
-    onProgress,
 }: {
     desktopVideo?: string;
     mobileVideo?: string;
@@ -42,7 +40,6 @@ export default function HeroBackdrop({
     alt: string;
     style: CSSProperties;
     paused?: boolean;
-    onProgress?: (fraction: number) => void;
 }) {
     // null until we know, so the server and the first client paint agree.
     const [isMobile, setIsMobile] = useState<boolean | null>(null);
@@ -78,8 +75,16 @@ export default function HeroBackdrop({
               (desktopVideo || mobileVideo || "").trim();
 
     if (!src) {
-        // eslint-disable-next-line @next/next/no-img-element
-        return <img src={poster} alt={alt} style={style} />;
+        return (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+                src={poster}
+                alt={alt}
+                style={style}
+                fetchPriority="high"
+                decoding="async"
+            />
+        );
     }
 
     return (
@@ -94,17 +99,6 @@ export default function HeroBackdrop({
             playsInline
             aria-label={alt}
             style={style}
-            onTimeUpdate={
-                onProgress
-                    ? (e) => {
-                          const v = e.currentTarget;
-                          /* duration is NaN until metadata lands. */
-                          if (v.duration > 0) {
-                              onProgress(v.currentTime / v.duration);
-                          }
-                      }
-                    : undefined
-            }
         />
     );
 }

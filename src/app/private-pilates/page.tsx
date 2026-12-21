@@ -213,6 +213,8 @@ export default async function PrivatePilatesPage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={firstSession.image}
                             alt={firstSession.imageAlt}
                             style={{
@@ -231,7 +233,13 @@ export default async function PrivatePilatesPage() {
                             background: "var(--tbm-sand)",
                             display: "flex",
                             flexDirection: "column",
-                            justifyContent: "space-between",
+                            /* The panel stretches to the photograph beside
+                               it, and the copy does not fill it. It used to
+                               be space-between, which parked the heading at
+                               the ceiling and the text on the floor with a
+                               300px hole in the middle. Centred, the hole
+                               splits in two and reads as margin. */
+                            justifyContent: "center",
                             gap: 48,
                             padding: "clamp(32px, 4vw, 64px)",
                         }}
@@ -296,6 +304,8 @@ export default async function PrivatePilatesPage() {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                            loading="lazy"
+                            decoding="async"
                             src={progression.image}
                             alt={progression.imageAlt}
                             style={{

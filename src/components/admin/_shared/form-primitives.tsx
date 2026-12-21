@@ -460,6 +460,8 @@ export function ImageInput({
                         <>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
+                                loading="lazy"
+                                decoding="async"
                                 src={value}
                                 alt={altValue || label}
                                 className="absolute inset-0 w-full h-full object-contain p-1"
@@ -669,6 +671,8 @@ export function IconField({
                         <>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
+                                loading="lazy"
+                                decoding="async"
                                 src={value}
                                 alt={label}
                                 className="absolute inset-0 w-full h-full object-contain p-1"

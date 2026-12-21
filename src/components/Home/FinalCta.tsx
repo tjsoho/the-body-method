@@ -26,6 +26,8 @@ export default function FinalCta({ content }: { content: FinalCtaContent }) {
         >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+                loading="lazy"
+                decoding="async"
                 src={content.backgroundImage}
                 alt={content.backgroundImageAlt}
                 style={{

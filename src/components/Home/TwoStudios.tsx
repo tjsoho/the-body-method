@@ -38,6 +38,8 @@ function StudioArticle({
             <Reveal amount={0.2} style={{ position: "relative", overflow: "hidden" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                    loading="lazy"
+                    decoding="async"
                     src={card.image}
                     alt={card.imageAlt}
                     style={{

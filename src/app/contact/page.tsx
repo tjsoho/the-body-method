@@ -77,6 +77,8 @@ function StudioColumn({
             <Reveal amount={0.2}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                    loading="lazy"
+                    decoding="async"
                     src={studio.image}
                     alt={studio.imageAlt}
                     style={{

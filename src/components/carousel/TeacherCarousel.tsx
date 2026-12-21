@@ -88,6 +88,8 @@ function TeacherProfile({ teacher }: { teacher: Teacher }) {
             <div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                    loading="lazy"
+                    decoding="async"
                     src={teacher.image}
                     alt={teacher.imageAlt}
                     style={{
@@ -197,6 +199,8 @@ function TeacherCard({
             <div className="tbm-media-zoom">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                    loading="lazy"
+                    decoding="async"
                     src={teacher.image}
                     alt={teacher.imageAlt}
                     style={{

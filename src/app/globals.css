@@ -171,6 +171,20 @@ a:hover {
 .tbm-c-f3 { grid-column: 7 / 10; }
 .tbm-c-f4 { grid-column: 10 / 13; }
 
+/* A tall column of copy beside a photograph that is shorter than it.
+   Sarah's bio on Our People runs about twice the height of her photo,
+   which left 650px of bare cream under the picture. Sticky, the photo
+   rides down beside the words instead. Desktop only: stacked on a
+   phone the photo is full width and pinning it would cover the page. */
+@media (min-width: 901px) {
+    .tbm-sticky-media {
+        position: sticky;
+        /* Clears the 85px header, with air. */
+        top: 109px;
+        align-self: start;
+    }
+}
+
 @media (max-width: 1024px) {
     .tbm-c-q { grid-column: span 6; }
 }

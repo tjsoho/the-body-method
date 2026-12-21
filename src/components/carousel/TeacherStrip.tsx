@@ -66,6 +66,8 @@ export default function TeacherStrip({ teachers, cta }: Props) {
                             <div className="tbm-media-zoom">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
+                                    loading="lazy"
+                                    decoding="async"
                                     src={t.image}
                                     alt={t.imageAlt}
                                     style={{
