@@ -354,6 +354,22 @@ a:hover {
     }
 }
 
+/* What a hero sits on before its photograph has painted.
+ *
+ * The pool below is a black ellipse meant to lie over footage. With
+ * nothing painted under it yet it lay over the page's cream instead,
+ * and black over cream is the grey wash the studio kept seeing on a
+ * first visit. A colour costs no request, so this is painted with the
+ * very first frame and there is never bare cream to tint.
+ *
+ * Taken from the eight hero stills, which mean out at #564d44, then
+ * taken down a few steps so the photograph arrives as a lift rather
+ * than a drop. Cream copy clears AA on it on its own, so the hero is
+ * readable even if the photograph never comes.                       */
+:root {
+    --tbm-hero-bed: #3f372f;
+}
+
 /* Home hero pool. The full-width wash was dimming footage nobody was
  * reading over, so this is a soft pool of shade behind the copy block
  * and nothing anywhere else. Measured over eight frames across the

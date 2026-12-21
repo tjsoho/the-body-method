@@ -54,6 +54,9 @@ export default function Hero({ content }: { content: HeroContent }) {
             className="tbm-hero-full"
             style={{
                 position: "relative",
+                /* Painted before anything is fetched, so the pool
+                   below never sits over bare cream. */
+                background: "var(--tbm-hero-bed)",
                 /* Height comes from .tbm-hero-full in globals.css, which
                    needs two declarations for the fallback and so cannot be
                    written inline. */

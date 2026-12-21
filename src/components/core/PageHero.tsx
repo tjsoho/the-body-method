@@ -87,6 +87,9 @@ export function PhotoHero({
         <section
             style={{
                 position: "relative",
+                /* Painted before anything is fetched, so the pool
+                   below never sits over bare cream. */
+                background: "var(--tbm-hero-bed)",
                 minHeight,
                 marginTop: -85,
                 paddingTop: 85,
