@@ -22,7 +22,22 @@ export type StudioSummary = {
     image: string;
     imageAlt: string;
     imageFocus: string;
+    /* The button at the foot of the studio's column. The whole card
+       has always been a link, but nothing said so, so people read the
+       two columns as a comparison table and stopped there.
+
+       It is optional and falls back to "Explore <name>" because the
+       stored copy of this page predates the field, and a stored array
+       replaces the one in here rather than merging with it. Deriving
+       the label from the name means the button reads correctly on the
+       live site today, without an edit in the admin. */
+    ctaLabel?: string;
 };
+
+/** The button label for a studio, when the admin has not set one. */
+export function studioCtaLabel(studio: StudioSummary): string {
+    return studio.ctaLabel || `Explore ${studio.name}`;
+}
 
 export type ComparisonRow = {
     id: string;

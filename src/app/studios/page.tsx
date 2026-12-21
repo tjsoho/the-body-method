@@ -17,6 +17,7 @@
    Editable at /admin/studios. Fallback copy in ./_config.
 ************************************************************ */
 
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Reveal from "@/components/motion/Reveal";
@@ -27,6 +28,7 @@ import {
     STUDIOS_SLUG,
     studiosFallbackData,
     type StudioSummary,
+    studioCtaLabel,
     type StudiosPageProps,
 } from "./_config";
 import { externalLinkProps } from "@/utils/links";
@@ -81,20 +83,43 @@ function StudioCard({ studio }: { studio: StudioSummary }) {
     );
 }
 
+/* The foot of a studio's column. It is its own grid cell so the
+   mobile reflow, which groups cells back into one card per studio by
+   their order, keeps it with the right studio. */
+function StudioCtaCell({ studio }: { studio: StudioSummary }) {
+    return (
+        <div className="tbm-cmp-cell tbm-cmp-cell-last">
+            <div className="tbm-cmp-cta">
+                <Link
+                    className="tbm-btn"
+                    href={studio.href}
+                    {...externalLinkProps(studio.href)}
+                    style={{
+                        background: "var(--tbm-ink)",
+                        color: "var(--tbm-cream)",
+                    }}
+                >
+                    {studioCtaLabel(studio)}
+                </Link>
+            </div>
+        </div>
+    );
+}
+
 function ComparisonCell({
     label,
     value,
     studio,
-    isLast,
 }: {
     label: string;
     value: string;
     studio: string;
-    isLast: boolean;
 }) {
+    /* No last-row padding here any more: the button cell is the foot
+       of the column and carries it. */
     return (
         <div
-            className={`tbm-cmp-cell${isLast ? " tbm-cmp-cell-last" : ""}`}
+            className="tbm-cmp-cell"
             role="group"
             aria-label={`${studio}: ${label}`}
         >
@@ -156,9 +181,11 @@ export default async function StudiosPage() {
                             studio from that order. */}
                         <div
                             className="tbm-c-all tbm-cmp"
-                            style={{
-                                gridTemplateColumns: `repeat(${studios.length}, minmax(0, 1fr))`,
-                            }}
+                            style={
+                                {
+                                    "--tbm-cmp-cols": studios.length,
+                                } as CSSProperties
+                            }
                         >
                             {studios.map((studio, i) => (
                                 <Reveal
@@ -170,17 +197,23 @@ export default async function StudiosPage() {
                                 </Reveal>
                             ))}
 
-                            {rows.map((row, rowIndex) =>
+                            {rows.map((row) =>
                                 studios.map((studio, studioIndex) => (
                                     <ComparisonCell
                                         key={`${row.id}-${studio.id}`}
                                         label={row.label}
                                         value={row.values[studioIndex] ?? ""}
                                         studio={studio.name}
-                                        isLast={rowIndex === rows.length - 1}
                                     />
                                 )),
                             )}
+
+                            {studios.map((studio) => (
+                                <StudioCtaCell
+                                    key={`cta-${studio.id}`}
+                                    studio={studio}
+                                />
+                            ))}
                         </div>
                     </div>
                 </div>

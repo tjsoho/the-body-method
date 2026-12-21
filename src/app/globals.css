@@ -674,9 +674,12 @@ a:hover {
  * studio cards (card, then that studio's six rows) using order alone —
  * nothing is duplicated, so every value has exactly one place in the
  * DOM and each stack carries its own studio name.                      */
+/* The studio count comes in as --tbm-cmp-cols rather than as an
+ * inline grid-template-columns, because an inline value outranks the
+ * media query below and kept the phone at two cramped columns. */
 .tbm-cmp {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--tbm-cmp-cols, 2), minmax(0, 1fr));
     column-gap: 24px;
 }
 @media (max-width: 900px) {
@@ -721,6 +724,16 @@ a:hover {
 }
 .tbm-cmp-cell-last {
     padding-bottom: 32px;
+}
+/* The button at the foot of a studio's column. The rule above it
+ * matches the comparison rows, so the button reads as the last line
+ * of the same card rather than something stuck underneath. */
+.tbm-cmp-cta {
+    border-top: 1px solid #d6d1c3;
+    padding-top: 24px;
+}
+.tbm-cmp-cta .tbm-btn {
+    width: 100%;
 }
 .tbm-cmp-row {
     border-top: 1px solid #d6d1c3;

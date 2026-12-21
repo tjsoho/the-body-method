@@ -78,6 +78,7 @@ export default function StudiosInputs({
                     id: `studio-${Date.now()}`,
                     name: "",
                     href: "",
+                    ctaLabel: "",
                     image: "",
                     imageAlt: "",
                     imageFocus: "center",
@@ -173,6 +174,20 @@ export default function StudiosInputs({
                                             ),
                                         })
                                     }
+                                />
+                                <TextInput
+                                    label="Button label"
+                                    value={studio.ctaLabel ?? ""}
+                                    onChange={(ctaLabel) =>
+                                        setDifference({
+                                            studios: replaceAt(
+                                                studios,
+                                                index,
+                                                { ctaLabel },
+                                            ),
+                                        })
+                                    }
+                                    placeholder={`Explore ${studio.name || "the studio"}`}
                                 />
                                 <TextInput
                                     label="Card links to"
