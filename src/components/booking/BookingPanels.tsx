@@ -8,19 +8,21 @@
    get a tab each rather than one list pretending to hold both.
    Classes is first because it is what almost everyone wants.
 
-   The appointments frame is only mounted once its tab is
-   opened. It is a whole Momence page, and loading it behind
-   the timetable would cost every visitor a page they never
-   asked for.
+   Both panels are plain markup now, so both are rendered up
+   front and the tab only decides which one is shown. The
+   appointments panel used to be a Momence page in a frame,
+   which is why it was mounted lazily; see AppointmentsList for
+   why that frame is gone.
 
    The chosen tab is kept in the address as ?book=appointments,
    so "book a private" can be linked to from anywhere on the
    site and lands on the right panel.
 ************************************************************ */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { TimetableFilters, TimetablePage } from "@/lib/momence";
-import AppointmentsEmbed from "./AppointmentsEmbed";
+import type { AppointmentService } from "@/lib/momence-appointments";
+import AppointmentsList from "./AppointmentsList";
 import Timetable from "./Timetable";
 
 type Panel = "classes" | "appointments";
@@ -31,6 +33,8 @@ type Props = {
     initial: TimetablePage | null;
     /** Which tab to open on, read from the URL on the server. */
     openOn: Panel;
+    /** Private and duet sessions, read from Momence on the server. */
+    appointments: AppointmentService[];
     /** Passed straight through to the timetable. Both come from ?class=. */
     initialClassType?: string | null;
     initialDay?: string;
@@ -46,16 +50,11 @@ export default function BookingPanels({
     filters,
     initial,
     openOn,
+    appointments,
     initialClassType = null,
     initialDay,
 }: Props) {
     const [panel, setPanel] = useState<Panel>(openOn);
-    /** Once opened, the frame stays mounted so going back is instant. */
-    const [appointmentsSeen, setAppointmentsSeen] = useState(openOn === "appointments");
-
-    useEffect(() => {
-        if (panel === "appointments") setAppointmentsSeen(true);
-    }, [panel]);
 
     function choose(next: Panel) {
         setPanel(next);
@@ -110,7 +109,7 @@ export default function BookingPanels({
                 aria-labelledby="tbm-tab-appointments"
                 hidden={panel !== "appointments"}
             >
-                {appointmentsSeen ? <AppointmentsEmbed /> : null}
+                <AppointmentsList services={appointments} />
             </div>
         </>
     );
