@@ -20,6 +20,7 @@ import BookingPanels from "@/components/booking/BookingPanels";
 import PassGrid from "@/components/booking/PassGrid";
 import { getTimetable, getTimetableFilters, studioDayKeys } from "@/lib/momence";
 import { getPasses } from "@/lib/momence-passes";
+import { getAppointmentServices } from "@/lib/momence-appointments";
 import { findClassType } from "@/config/class-types";
 import getPage from "@/server-actions/page";
 import { externalLinkProps } from "@/utils/links";
@@ -49,12 +50,14 @@ export default async function TimetablePage({
 }: {
     searchParams: Promise<Search>;
 }) {
-    const [page, filters, passGroups, { book, class: classParam }] = await Promise.all([
-        getPage<TimetablePageProps>(TIMETABLE_SLUG, timetableFallbackData),
-        getTimetableFilters(),
-        getPasses(),
-        searchParams,
-    ]);
+    const [page, filters, passGroups, appointments, { book, class: classParam }] =
+        await Promise.all([
+            getPage<TimetablePageProps>(TIMETABLE_SLUG, timetableFallbackData),
+            getTimetableFilters(),
+            getPasses(),
+            getAppointmentServices(),
+            searchParams,
+        ]);
 
     const days = studioDayKeys(TIMETABLE_DAYS);
     const classType = findClassType(classParam)?.id ?? null;
@@ -114,6 +117,7 @@ export default async function TimetablePage({
                 initial={initial}
                 initialClassType={classType}
                 initialDay={initialDay}
+                appointments={appointments}
                 openOn={book === "appointments" ? "appointments" : "classes"}
             />
 

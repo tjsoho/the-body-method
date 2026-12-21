@@ -63,6 +63,36 @@ export function momenceMembershipUrl(membershipId: number): string {
 
 export const MOMENCE_APPOINTMENTS_URL = `${MOMENCE_SITE}/appointments/${MOMENCE_HOST_ID}`;
 
+/* ************************************************************
+   Appointments: the board and the deep link to one service.
+
+   The booker opens on an empty "appointment type" dropdown, so
+   sending someone there from a named service on our own page
+   made them pick it a second time. These parameters are the
+   ones Momence's own page puts in the address as you work
+   through it, so the link lands on the service already chosen
+   and on the calendar.
+
+   venueId=-1 is Momence's "any venue", which is what their page
+   sets for this board, since it picks the room automatically.
+************************************************************ */
+
+/** The one publicly visible appointment board on this account. */
+export const MOMENCE_APPOINTMENT_BOARD_ID = 262964;
+
+/** The booker, opened on one service rather than on a blank picker. */
+export function momenceAppointmentUrl(serviceId: number): string {
+    const params = new URLSearchParams({
+        boardId: String(MOMENCE_APPOINTMENT_BOARD_ID),
+        serviceId: String(serviceId),
+        venueId: "-1",
+    });
+    return `${MOMENCE_SITE}/appointments/${MOMENCE_HOST_ID}?${params}`;
+}
+
+/** How long the appointment services are held. Prices rarely move. */
+export const MOMENCE_APPOINTMENTS_TTL_SECONDS = 3600;
+
 /** Momence's gift card shop. Designed to be embedded. */
 export const MOMENCE_GIFT_CARDS_URL = `${MOMENCE_SITE}/gcc/${MOMENCE_HOST_ID}`;
 
