@@ -61,22 +61,25 @@ export default async function OurPeoplePage() {
                     className="tbm-wrap tbm-g12"
                     style={{ rowGap: 48, alignItems: "start" }}
                 >
-                    <Reveal
-                        amount={0.2}
-                        className="tbm-c-l5"
-                        style={{ position: "relative" }}
-                    >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                            src={owner.image}
-                            alt={owner.imageAlt}
-                            style={{
-                                width: "100%",
-                                aspectRatio: "4 / 5",
-                                objectFit: "cover",
-                            }}
-                        />
-                    </Reveal>
+                    {/* Sticky sits on this plain div, not on the Reveal:
+                        framer-motion puts a transform on what it animates,
+                        and a transformed ancestor stops a sticky child
+                        sticking. */}
+                    <div className="tbm-c-l5 tbm-sticky-media">
+                        <Reveal amount={0.2}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={owner.image}
+                                alt={owner.imageAlt}
+                                style={{
+                                    width: "100%",
+                                    aspectRatio: "4 / 5",
+                                    objectFit: "cover",
+                                    display: "block",
+                                }}
+                            />
+                        </Reveal>
+                    </div>
                     <div
                         className="tbm-c-r"
                         style={{
