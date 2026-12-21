@@ -18,6 +18,7 @@ import getPage from "@/server-actions/page";
 import { buildPageMetadata } from "@/utils/seo";
 import {
     TEACHERS_SLUG,
+    hasPhoto,
     teachersPageFallbackData,
     type TeachersContent,
 } from "@/data/teachers";
@@ -43,7 +44,7 @@ export default async function OurPeoplePage() {
         ),
     ]);
     const { hero, owner, roster } = page.content;
-    const teachers = teachersPage.content.teachers;
+    const teachers = teachersPage.content.teachers.filter(hasPhoto);
 
     return (
         <div
