@@ -234,12 +234,12 @@ export default async function PrivatePilatesPage() {
                             display: "flex",
                             flexDirection: "column",
                             /* The panel stretches to the photograph beside
-                               it, and the copy does not fill it. It used to
-                               be space-between, which parked the heading at
-                               the ceiling and the text on the floor with a
-                               300px hole in the middle. Centred, the hole
-                               splits in two and reads as margin. */
-                            justifyContent: "center",
+                               it, and the copy does not fill it. space-between
+                               put the leftover height in the middle, as a hole
+                               between the heading and the text. Top-aligned,
+                               the copy reads as one block and the leftover
+                               collects under it, where it reads as margin. */
+                            justifyContent: "flex-start",
                             gap: 48,
                             padding: "clamp(32px, 4vw, 64px)",
                         }}
